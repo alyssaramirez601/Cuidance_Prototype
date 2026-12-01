@@ -32,7 +32,8 @@ export default function ExploreScreen() {
 
 // Painted art cut from Alyssa's Nov 25 Explore designs (light and dark), not redrawn. Text, search
 // and buttons sit on top as real, readable controls. Each art file keeps the paper it was painted on,
-// so the page uses that same paper color (g.explorePage) and the edges disappear
+// so the page uses that same paper color (g.explorePage) and the edges disappear. Bath and body, Tools,
+// Ingredients and Education are Alyssa's ChatGPT cards (Dec 1), set in the same frame
 const art = {
   light: {
     logo: require('@/assets/logo/logo-horizontal-green.png'),
@@ -43,6 +44,10 @@ const art = {
       skin: require('@/assets/explore/tile-skin-light.png'),
       hair: require('@/assets/explore/tile-hair-light.png'),
       fragrance: require('@/assets/explore/tile-fragrance-light.png'),
+      body: require('@/assets/explore/tile-body-light.png'),
+      tools: require('@/assets/explore/tile-tools-light.png'),
+      ingredients: require('@/assets/explore/tile-ingredients-light.png'),
+      education: require('@/assets/explore/tile-education-light.png'),
     } as Record<string, number>,
   },
   dark: {
@@ -54,6 +59,10 @@ const art = {
       skin: require('@/assets/explore/tile-skin-dark.png'),
       hair: require('@/assets/explore/tile-hair-dark.png'),
       fragrance: require('@/assets/explore/tile-fragrance-dark.png'),
+      body: require('@/assets/explore/tile-body-dark.png'),
+      tools: require('@/assets/explore/tile-tools-dark.png'),
+      ingredients: require('@/assets/explore/tile-ingredients-dark.png'),
+      education: require('@/assets/explore/tile-education-dark.png'),
     } as Record<string, number>,
   },
 };
