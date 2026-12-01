@@ -23,7 +23,8 @@ export default function HelpScreen() {
 
   return (
     <Screen>
-      <NavHeader backLabel="Profile" backTo="/profile" title={helpCopy.title} />
+      {/* No bar title: the page heading below already says it (Dec 1 navigation pass) */}
+      <NavHeader backLabel="Profile" backTo="/profile" />
       <Appear style={styles.intro}>
         <Text style={styles.heading} accessibilityRole="header">
           {helpCopy.title}

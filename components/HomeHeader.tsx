@@ -13,7 +13,6 @@ import { isFocused } from '@/lib/focus';
 type HomeHeaderProps = {
   greeting: string;
   name: string;
-  onProfilePress: () => void;
   // Opens notification settings, as Explore's bell does. There is no inbox or unread count
   onNotificationsPress: () => void;
   notificationsLabel: string;
@@ -33,10 +32,10 @@ const LOGO_RATIO = 1028 / 222;
 const LONG_WORD = 11;
 
 // Home v2 "Editorial Care" header (Nov 25): the real logo, the time-of-day greeting and the person's
-// name in Newsreader on the page color. The bell and profile buttons always sit on a clear page.
+// name in Newsreader on the page color. The bell always sits on a clear page (the profile button left Dec 1: Profile is in the tab bar).
 // The artwork slot sits beside the greeting, away from the buttons, cropped by the screen's right
 // edge. It is empty until the final transparent artwork is supplied (no temporary shapes, Alyssa Nov 25)
-export function HomeHeader({ greeting, name, onProfilePress, onNotificationsPress, notificationsLabel, accentArt }: HomeHeaderProps) {
+export function HomeHeader({ greeting, name, onNotificationsPress, notificationsLabel, accentArt }: HomeHeaderProps) {
   const styles = useStyles();
   const { scheme } = useTheme();
   const longWord = name.split(/\s+/).some((word) => word.length > LONG_WORD);
@@ -46,7 +45,6 @@ export function HomeHeader({ greeting, name, onProfilePress, onNotificationsPres
         <Image source={logo[scheme]} style={styles.logo} contentFit="contain" accessibilityLabel="Cuidance" />
         <View style={styles.actions}>
           <RoundButton icon="bell" label={notificationsLabel} onPress={onNotificationsPress} />
-          <RoundButton icon="profile" label="Profile" onPress={onProfilePress} />
         </View>
       </View>
 

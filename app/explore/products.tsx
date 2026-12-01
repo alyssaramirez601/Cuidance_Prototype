@@ -57,11 +57,14 @@ function ProductsContent({ userId }: { userId: string }) {
   const set = (next: Params) =>
     router.setParams({ department: undefined, category: undefined, sub: undefined, forYou: undefined, ff: params.ff, sort: params.sort, ...next });
   const title = category?.label ?? department?.label ?? productsCopy.title;
+  // Names like "Makeup and nails" got cut to "Makeup …" beside the title, so long ones just say Back
+  const parent = category && department ? department.label : 'Explore';
+  const backLabel = parent.length > 10 ? 'Back' : parent;
 
   return (
     <Screen>
       <NavHeader
-        backLabel={category && department ? department.label : 'Explore'}
+        backLabel={backLabel}
         backTo="/explore"
         title={title}
         actions={[{ icon: 'search', label: 'Search', onPress: () => router.push('/search') }]}

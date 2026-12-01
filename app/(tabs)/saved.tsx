@@ -4,7 +4,6 @@ import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 
-import { SearchBar } from '@/components/SearchBar';
 import { ArtTile } from '@/components/ArtTile';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -15,6 +14,7 @@ import { LoadingState } from '@/components/LoadingState';
 import { ProductThumb } from '@/components/ProductThumb';
 import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
+import { TabTitleBar } from '@/components/TabTitleBar';
 import { Sheet } from '@/components/Sheet';
 import { Tabs } from '@/components/Tabs';
 import { TextInput } from '@/components/TextInput';
@@ -44,12 +44,8 @@ export default function SavedScreen() {
   }
   return (
     <Screen>
-      {/* Dec 1 blend: Sephora's search bar, then the page title, like the other tabs */}
-      <SearchBar />
       <View style={styles.head}>
-        <Text style={styles.pageTitle} accessibilityRole="header">
-          {savedCopy.title}
-        </Text>
+        <TabTitleBar title={savedCopy.title} />
         <Text style={styles.pageIntro}>{savedCopy.intro}</Text>
       </View>
       <View style={styles.tabs}>
@@ -459,10 +455,6 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
 const useStyles = makeStyles((c, g) => StyleSheet.create({
   head: {
     gap: space[4],
-  },
-  pageTitle: {
-    ...type.display,
-    color: c.brand,
   },
   pageIntro: {
     ...type.body,

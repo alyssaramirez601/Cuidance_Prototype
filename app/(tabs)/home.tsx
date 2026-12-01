@@ -100,7 +100,6 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
       <HomeHeader
         greeting={greetingFor(new Date().getHours())}
         name={name}
-        onProfilePress={() => router.navigate('/profile')}
         onNotificationsPress={openNotifications}
         notificationsLabel={exploreCopy.notifications}
         accentArt={headerArt?.[scheme]}
