@@ -3,19 +3,21 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput as RNTextInput, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
 import { ProductMiniCard } from '@/components/ProductMiniCard';
-import { ProductThumb } from '@/components/ProductThumb';
 import { Screen } from '@/components/Screen';
+import { SearchResults } from '@/components/SearchResults';
 import { fontFamily, layout, radius, sizes, space, type } from '@/constants/tokens';
 import { makeStyles, useTheme } from '@/hooks/useTheme';
-import { departments } from '@/data/categories';
+import { departments, findCategory } from '@/data/categories';
+import { products } from '@/data/products';
 import { exploreArt, exploreCopy, productsCopy } from '@/data/exploreCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileData } from '@/hooks/useProfileData';
-import { productsFor, searchArticles, searchIngredients, searchProducts } from '@/lib/explore';
+import { productImage, productsFor } from '@/lib/explore';
 import { pickedAreas } from '@/lib/quizFlow';
 
 // Prototype screen 08. Searching shows results right here, grouped by products, ingredients and articles
@@ -62,6 +64,7 @@ const LOGO_WIDTH = 160;
 
 function ExploreContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { scheme, g } = useTheme();
   const look = art[scheme];
@@ -69,6 +72,7 @@ function ExploreContent({ userId }: { userId: string }) {
   const [query, setQuery] = useState('');
 
   const answers = state.status === 'ready' ? state.data.answers : {};
+  const areas = pickedAreas(answers);
   const forYou = productsFor({ areas: pickedAreas(answers) }).slice(0, 8);
   const searching = query.trim().length > 0;
 
@@ -85,12 +89,36 @@ function ExploreContent({ userId }: { userId: string }) {
     { key: 'education', label: exploreCopy.shortcuts.education, art: exploreArt.education, go: () => router.push('/explore/education') },
   ];
 
+  // "Continue exploring": one circle per subcategory that has products, starting with the person's care areas
+  const seen = new Set<string>();
+  const shortcuts = [...products]
+    .sort((x, y) => Number(areas.includes(y.area)) - Number(areas.includes(x.area)))
+    .filter((p) => {
+      const key = `${p.department}/${p.category}/${p.sub ?? ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 6)
+    .map((p) => {
+      const cat = findCategory(p.department, p.category);
+      const label = cat?.subs.find((s) => s.id === p.sub)?.label ?? cat?.label ?? p.type;
+      const image = productImage(p);
+      return {
+        key: `${p.department}/${p.category}/${p.sub ?? ''}`,
+        label,
+        image: image.source,
+        scene: image.kind === 'scene',
+        go: () => router.push({ pathname: '/explore/products', params: { department: p.department, category: p.category, ...(p.sub ? { sub: p.sub } : {}) } }),
+      };
+    });
+
   return (
     <Screen background={g.explorePage}>
       <View style={styles.topBar}>
         <Image source={look.logo} style={styles.logo} contentFit="contain" accessibilityLabel="Cuidance" />
         <Pressable
-          onPress={() => router.push('/profile/notifications')}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel={exploreCopy.notifications}
           style={styles.bell}
@@ -134,7 +162,7 @@ function ExploreContent({ userId }: { userId: string }) {
       </Pressable>
 
       {searching ? (
-        <SearchResults query={query} />
+        <SearchResults query={query} ink={styles.heroTitle.color} />
       ) : (
         <>
           {state.status === 'loading' ? null : forYou.length ? (
@@ -174,6 +202,24 @@ function ExploreContent({ userId }: { userId: string }) {
           )}
 
           <View style={styles.section}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              {exploreCopy.continueTitle}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.carousel}>
+              {shortcuts.map((sc) => (
+                <Pressable key={sc.key} onPress={sc.go} accessibilityRole="button" accessibilityLabel={sc.label} style={styles.circleItem}>
+                  <View style={[styles.circle, { boxShadow: g.shadowLift }]}>
+                    <Image source={sc.image} style={sc.scene ? StyleSheet.absoluteFill : styles.circleArt} contentFit={sc.scene ? 'cover' : 'contain'} accessible={false} />
+                  </View>
+                  <Text style={styles.circleLabel} numberOfLines={2}>
+                    {sc.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+
+          <View style={styles.section}>
             <Text style={styles.categoriesTitle} accessibilityRole="header">
               {exploreCopy.allCategories}
             </Text>
@@ -192,7 +238,7 @@ function ExploreContent({ userId }: { userId: string }) {
                       <Image source={painted} style={styles.fill} contentFit="cover" accessible={false} />
                     ) : (
                       <View style={styles.paperTile}>
-                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" accessible={false} />
+                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} />
                       </View>
                     )}
                     <Text style={styles.tileLabel}>{tile.label}</Text>
@@ -201,49 +247,25 @@ function ExploreContent({ userId }: { userId: string }) {
               })}
             </View>
           </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              {exploreCopy.featuredTitle}
+            </Text>
+            <View>
+              <ListRow label={exploreCopy.featured.quiz} onPress={() => router.push('/quiz/q1_areas')} />
+              <ListRow label={exploreCopy.featured.ingredients} onPress={() => router.push('/explore/ingredients')} />
+              <ListRow label={exploreCopy.featured.scan} onPress={() => router.push('/explore/scan')} />
+              <ListRow label={exploreCopy.featured.label} onPress={() => router.push('/explore/article/read-a-label')} />
+              <ListRow label={exploreCopy.featured.shades} onPress={() => router.push('/explore/article/shades-every-tone')} />
+              <ListRow label={exploreCopy.featured.fragranceFree} onPress={() => router.push({ pathname: '/explore/products', params: { ff: '1' } })} />
+            </View>
+          </View>
         </>
       )}
     </Screen>
   );
 }
 
-function SearchResults({ query }: { query: string }) {
-  const styles = useStyles();
-  const router = useRouter();
-  const found = searchProducts(query);
-  const ingredients = searchIngredients(query).slice(0, 6);
-  const articles = searchArticles(query);
-  const total = found.length + ingredients.length + articles.length;
-
-  if (total === 0) {
-    return <Text style={styles.body}>{exploreCopy.noResults}</Text>;
-  }
-  return (
-    <View style={styles.section}>
-      <Text style={styles.meta} accessibilityLiveRegion="polite">
-        {exploreCopy.searchResults(total, query.trim())}
-      </Text>
-      {found.length ? <Text style={styles.sectionTitle}>{exploreCopy.productsHeading}</Text> : null}
-      {found.map((product) => (
-        <ListRow
-          key={product.id}
-          label={product.name}
-          detail={`${product.brand} · ${product.type}`}
-          leading={<ProductThumb product={product} />}
-          onPress={() => router.push(`/explore/product/${product.id}`)}
-        />
-      ))}
-      {ingredients.length ? <Text style={styles.sectionTitle}>{exploreCopy.ingredientsHeading}</Text> : null}
-      {ingredients.map((name) => (
-        <ListRow key={name} label={name} onPress={() => router.push({ pathname: '/explore/ingredient/[name]', params: { name } })} />
-      ))}
-      {articles.length ? <Text style={styles.sectionTitle}>{exploreCopy.articlesHeading}</Text> : null}
-      {articles.map((article) => (
-        <ListRow key={article.id} label={article.title} onPress={() => router.push(`/explore/article/${article.id}`)} />
-      ))}
-    </View>
-  );
-}
 
 // Colors from the design's own SVG files. Painted tiles stay cream in both modes, so their labels
 // use Guidance Ink in both
@@ -411,6 +433,30 @@ const useStyles = makeStyles((c, g) => {
     ...type.label,
     color: '#FFFFFF',
   },
+  circleItem: {
+    width: space[48] + space[32],
+    alignItems: 'center',
+    gap: space[8],
+  },
+  circle: {
+    width: space[48] + space[24],
+    height: space[48] + space[24],
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surfaceWarm,
+  },
+  circleArt: {
+    width: '70%',
+    height: '80%',
+  },
+  circleLabel: {
+    ...type.caption,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: ink,
+  },
   categoriesTitle: {
     fontFamily: fontFamily.display,
     fontSize: 30,
@@ -447,12 +493,13 @@ const useStyles = makeStyles((c, g) => {
     overflow: 'hidden',
     boxShadow: g.shadowLift,
   },
+  // Art hugs the right edge so it keeps clear of the label (Nov 30)
   paperTileArt: {
     position: 'absolute',
-    right: space[8],
+    right: space[4],
     bottom: space[4],
-    width: '50%',
-    height: '78%',
+    width: '44%',
+    height: '74%',
   },
   tileLabel: {
     position: 'absolute',

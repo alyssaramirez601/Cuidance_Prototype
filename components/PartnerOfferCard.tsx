@@ -2,12 +2,14 @@ import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { DisclosureLabel } from '@/components/DisclosureLabel';
+import { DisclosureLabel, type DisclosureLabelType } from '@/components/DisclosureLabel';
 import { layout, letterSpacing, radius, space, stroke, type } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';
 
 type PartnerOfferCardProps = {
   eyebrow: string;
+  // "Partner content" or "Sponsored", as set in the Admin Web
+  label?: DisclosureLabelType;
   title: string;
   meta: string;
   image: number;
@@ -20,14 +22,14 @@ type PartnerOfferCardProps = {
 
 // The big offer banner from the prototype's Shop, laid out like Ulta Deals: art on top, then the offer.
 // Always labeled Partner content
-export function PartnerOfferCard({ eyebrow, title, meta, image, actionLabel, onAction, code, codeLabel }: PartnerOfferCardProps) {
+export function PartnerOfferCard({ eyebrow, label = 'partner', title, meta, image, actionLabel, onAction, code, codeLabel }: PartnerOfferCardProps) {
   const styles = useStyles();
   return (
     <View style={styles.card}>
       <Image source={image} style={styles.art} contentFit="cover" accessible={false} />
       <View style={styles.body}>
         <View style={styles.labels}>
-          <DisclosureLabel type="partner" />
+          <DisclosureLabel type={label} />
           <Text style={styles.eyebrow}>{eyebrow}</Text>
         </View>
         <Text style={styles.title}>{title}</Text>

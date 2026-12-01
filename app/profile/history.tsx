@@ -7,7 +7,7 @@ import { LoadingState } from '@/components/LoadingState';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { layout, radius, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { historyCopy, profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useSavedResults } from '@/hooks/useSavedResults';
@@ -26,6 +26,7 @@ export default function HistoryScreen() {
 
 function HistoryContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { g } = useTheme();
   const router = useRouter();
   const { state, retry } = useSavedResults(userId);
 
@@ -62,7 +63,12 @@ function HistoryContent({ userId }: { userId: string }) {
 
           <View style={styles.list}>
             {state.results.slice(1).map((result, index) => (
-              <View key={result.id} style={[styles.row, index > 0 && styles.rowDivider]}>
+              // Dec 1 blend: a timeline, one dot per saved result, joined by a line
+              <View key={result.id} style={styles.row}>
+                <View style={styles.rail}>
+                  <View style={[styles.dot, { backgroundColor: [g.clay, g.green, g.waveBlue][index % 3] }]} />
+                  {index < state.results.length - 2 ? <View style={styles.line} /> : null}
+                </View>
                 <View style={styles.rowText}>
                   <Text style={styles.date}>{longDate(result.savedAt)}</Text>
                   <Text style={styles.rowTitle}>{result.name}</Text>
@@ -97,6 +103,7 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     gap: space[8],
     padding: layout.insideComponent,
     borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
     borderWidth: stroke.strong,
     borderColor: c.selected,
     backgroundColor: c.surface,
@@ -126,21 +133,35 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.inkMuted,
   },
   list: {
-    paddingHorizontal: layout.insideComponent,
+    paddingTop: space[8],
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: space[12],
-    paddingVertical: space[12],
   },
-  rowDivider: {
-    borderTopWidth: stroke.default,
-    borderTopColor: c.border,
+  rail: {
+    width: space[16],
+    alignItems: 'center',
+    paddingTop: space[16],
+  },
+  dot: {
+    width: space[16],
+    height: space[16],
+    borderRadius: radius.pill,
+    borderWidth: stroke.strong,
+    borderColor: c.ink,
+  },
+  line: {
+    flex: 1,
+    width: stroke.strong,
+    marginTop: space[4],
+    backgroundColor: c.borderStrong,
   },
   rowText: {
     flex: 1,
     gap: space[4],
+    paddingVertical: space[12],
   },
   rowTitle: {
     ...type.label,

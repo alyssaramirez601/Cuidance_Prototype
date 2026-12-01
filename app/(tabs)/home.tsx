@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Appear } from '@/components/Appear';
 import { CareAreaTile } from '@/components/CareAreaTile';
 import { Chip } from '@/components/Chip';
@@ -13,27 +14,29 @@ import { EmptyState } from '@/components/EmptyState';
 import { FeatureCard } from '@/components/FeatureCard';
 import { GuideRow } from '@/components/GuideRow';
 import { HomeHeader } from '@/components/HomeHeader';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { PartnerHighlightCard } from '@/components/PartnerHighlightCard';
-import { ProductMiniCard } from '@/components/ProductMiniCard';
+import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
+import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
+import { Sheet } from '@/components/Sheet';
 import { Skeleton } from '@/components/Skeleton';
 import { SwipeRow } from '@/components/SwipeRow';
-import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
 import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { homeCopy, partnerPlaceholders } from '@/data/appCopy';
 import { departments } from '@/data/categories';
 import { articles } from '@/data/education';
 import { exploreCopy, productsCopy } from '@/data/exploreCopy';
 import { careArt, featureArt, headerArt, homeArtRatio, homeCareDepartments, partnerArt } from '@/data/homeArt';
+import { adminHighlights } from '@/data/adminContent';
 import { partnerProducts } from '@/data/partnerContent';
 import { useAuth } from '@/hooks/useAuth';
 import { firstNameFrom } from '@/lib/auth';
-import { isFocused } from '@/lib/focus';
 import { articleArt, productsFor } from '@/lib/explore';
 import { homeDataFrom, homeState, type HomeData } from '@/lib/homeState';
 import { loadAllAnswers } from '@/lib/quizAnswers';
@@ -66,6 +69,7 @@ export default function HomeScreen() {
 // are the ones Home already used; lib/homeState.ts decides what the feature card and band show
 function HomeContent({ userId, name }: { userId: string; name: string }) {
   const styles = useStyles();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { scheme } = useTheme();
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -92,11 +96,14 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
         greeting={greetingFor(new Date().getHours())}
         name={name}
         onProfilePress={() => router.navigate('/profile')}
-        onNotificationsPress={() => router.push('/profile/notifications')}
+        onNotificationsPress={openNotifications}
         notificationsLabel={exploreCopy.notifications}
         accentArt={headerArt?.[scheme]}
       />
-      <SearchEntry />
+      <SearchBar showIcons={false} />
+      <Shortcuts />
+      <CategoryChips />
+      <PromoCarousel />
     </>
   );
 
@@ -149,32 +156,143 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
           ))}
         </View>
       </Appear>
-      <Appear order={7} style={styles.partners}>
+      <Appear order={7} style={styles.section}>
+        <NeedGuidance />
+      </Appear>
+      <Appear order={8} style={styles.partners}>
         <PartnerHighlights />
       </Appear>
     </Screen>
   );
 }
 
-// Looks like a search field, like Ulta's and Sephora's Home, and opens Explore where search lives
-function SearchEntry() {
+// Ulta's round shortcut buttons under the greeting (Dec 1 blend)
+// Dec 1 blend: Ulta's category chips under the search bar, one per department
+function CategoryChips() {
   const styles = useStyles();
-  const c = useColors();
   const router = useRouter();
   return (
-    <Appear order={1}>
-      <Pressable
-        onPress={() => router.navigate('/explore')}
-        accessibilityRole="search"
-        accessibilityLabel={homeCopy.searchHint}
-        style={(state) => [styles.search, isFocused(state) && styles.focused]}
-      >
-        <Icon name="search" size={sizes.icon.medium} color={c.inkMuted} />
-        <Text style={styles.searchText}>{homeCopy.searchHint}</Text>
-      </Pressable>
-    </Appear>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleedRow} contentContainerStyle={styles.chipRow}>
+      {departments.map((department) => (
+        <Chip
+          key={department.id}
+          label={department.label}
+          onPress={() => router.push({ pathname: '/explore/department/[id]', params: { id: department.id } })}
+        />
+      ))}
+    </ScrollView>
   );
 }
+
+// Dec 1 blend: Sephora's swipeable promo card, pointed at learning instead of sales.
+// The workshop card keeps its Partner label so it never reads as guidance
+function PromoCarousel() {
+  const styles = useStyles();
+  const c = useColors();
+  const { g, scheme } = useTheme();
+  const router = useRouter();
+  // Measured from the row itself: on the web the window is wider than the phone frame
+  const [cardWidth, setCardWidth] = useState(0);
+  const [page, setPage] = useState(0);
+  const cards = [
+    { key: 'workshops', eyebrow: homeCopy.promo.partnerTag, title: homeCopy.promo.workshops, button: homeCopy.promo.workshopsButton, tint: c.partnerSurface, art: partnerArt?.[scheme], go: () => router.navigate('/shop') },
+    { key: 'ingredients', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.ingredients, button: homeCopy.promo.ingredientsButton, tint: c.successSurface, art: careArt.skin?.[scheme], go: () => router.push('/explore/ingredients') },
+    { key: 'shades', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.shades, button: homeCopy.promo.shadesButton, tint: c.surfaceWarm, art: careArt.makeup?.[scheme], go: () => router.push('/explore/article/shades-every-tone') },
+  ];
+  return (
+    <View style={styles.promoWrap} onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.promoRow}
+        onScroll={(e) => cardWidth && setPage(Math.round(e.nativeEvent.contentOffset.x / cardWidth))}
+        scrollEventThrottle={64}
+      >
+        {cards.map((card) => (
+          <Pressable
+            key={card.key}
+            onPress={card.go}
+            accessibilityRole="button"
+            accessibilityLabel={`${card.eyebrow}. ${card.title}`}
+            style={[styles.promoPage, { width: cardWidth || undefined }]}
+          >
+            <View style={[styles.promoCard, { backgroundColor: card.tint, boxShadow: g.shadowLift }]}>
+            <View style={styles.promoText}>
+              <Text style={[styles.promoEyebrow, card.key === 'workshops' && styles.promoPartner]}>{card.eyebrow}</Text>
+              <Text style={styles.promoTitle}>{card.title}</Text>
+              <View style={styles.promoButton}>
+                <Text style={styles.promoButtonText}>{card.button}</Text>
+                <Icon name="arrow" size={sizes.icon.small} color={c.onBrand} />
+              </View>
+            </View>
+            {card.art ? <Image source={card.art} style={styles.promoArt} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {cards.map((card, i) => (
+          <View key={card.key} style={[styles.dot, i === page && styles.dotOn]} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Shortcuts() {
+  const styles = useStyles();
+  const c = useColors();
+  const { g } = useTheme();
+  const router = useRouter();
+  const items: { key: string; label: string; icon: IconName; go: () => void }[] = [
+    { key: 'result', label: homeCopy.shortcuts.result, icon: 'quiz', go: () => router.push('/quiz/result') },
+    { key: 'lists', label: homeCopy.shortcuts.lists, icon: 'list', go: () => router.navigate('/saved') },
+    { key: 'scan', label: homeCopy.shortcuts.scan, icon: 'scan', go: () => router.push('/explore/scan') },
+  ];
+  return (
+    <View style={styles.shortcuts}>
+      {items.map((it) => (
+        <Pressable key={it.key} onPress={it.go} accessibilityRole="button" accessibilityLabel={it.label} style={[styles.shortcut, { boxShadow: g.shadowLift }]}>
+          <View style={styles.shortcutCircle}>
+            <Icon name={it.icon} size={sizes.icon.large} color={c.brand} />
+          </View>
+          <Text style={styles.shortcutLabel}>{it.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// Sephora's "Need a little guidance?" tiles (Dec 1 blend), each opening a guide
+function NeedGuidance() {
+  const styles = useStyles();
+  const c = useColors();
+  const { g } = useTheme();
+  const router = useRouter();
+  const tiles: { key: string; label: string; icon: IconName; tint: string; go: () => void }[] = [
+    { key: 'ingredients', label: homeCopy.need.ingredients, icon: 'flask', tint: g.olive, go: () => router.push('/explore/ingredients') },
+    { key: 'shades', label: homeCopy.need.shades, icon: 'swatch', tint: g.clay, go: () => router.push('/explore/article/shades-every-tone') },
+    { key: 'label', label: homeCopy.need.label, icon: 'book', tint: g.waveBlue, go: () => router.push('/explore/article/read-a-label') },
+    { key: 'new', label: homeCopy.need.newProduct, icon: 'sun', tint: g.green, go: () => router.push('/explore/article/new-product') },
+  ];
+  return (
+    <>
+      <SectionHeader title={homeCopy.needTitle} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleedRow} contentContainerStyle={styles.needRow}>
+        {tiles.map((t) => (
+          <Pressable key={t.key} onPress={t.go} accessibilityRole="button" accessibilityLabel={t.label} style={[styles.needTile, { boxShadow: g.shadowLift }]}>
+            <Text style={styles.needLabel}>{t.label}</Text>
+            <View style={[styles.needIcon, { backgroundColor: t.tint }]}>
+              <Icon name={t.icon} size={sizes.icon.large} color={c.ink} />
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
 
 function GuidanceFeature({ data }: { data: HomeData }) {
   const router = useRouter();
@@ -305,12 +423,7 @@ function ForYou({ data }: { data: HomeData }) {
           {rest.length ? (
             <SwipeRow title={productsCopy.forYou} header={<></>}>
               {rest.map((product) => (
-                <ProductMiniCard
-                  key={product.id}
-                  product={product}
-                  label={product.name}
-                  onPress={() => router.push(`/explore/product/${product.id}`)}
-                />
+                <ProductTile key={product.id} product={product} width={150} fits onPress={() => router.push(`/explore/product/${product.id}`)} />
               ))}
             </SwipeRow>
           ) : null}
@@ -331,7 +444,12 @@ function PartnerHighlights() {
   const styles = useStyles();
   const router = useRouter();
   const { scheme } = useTheme();
-  const [partnerFilter, setPartnerFilter] = useState(partnerPlaceholders.filters[1]);
+  const [partnerFilter, setPartnerFilter] = useState<string>(partnerPlaceholders.filters[0]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // The Admin Web's approved Partner Highlights (Dec 1). Drafts and items in review stay in the admin
+  const approved = adminHighlights.filter((h) => h.status === 'Approved');
+  const shown = partnerFilter === partnerPlaceholders.filters[0] ? approved : approved.filter((h) => h.label === partnerFilter);
+  const opened = approved.find((h) => h.id === openId);
   return (
     <>
       <View style={styles.partnerHead}>
@@ -357,18 +475,29 @@ function PartnerHighlights() {
         ))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cardRow}>
-        {partnerProducts.slice(0, 3).map((product) => (
+        {shown.length === 0 ? <Text style={styles.placeholderNote}>{partnerPlaceholders.noneYet}</Text> : null}
+        {shown.map((item, i) => (
           <PartnerHighlightCard
-            key={product.id}
-            brand={product.brand}
-            name={product.name}
-            image={product.image}
-            onPress={() => router.push({ pathname: '/shop/product/[id]', params: { id: product.id } })}
+            key={item.id}
+            brand={item.partner}
+            name={item.title}
+            image={partnerProducts[i % partnerProducts.length]?.image}
+            onPress={() => setOpenId(item.id)}
           />
         ))}
       </ScrollView>
       <Text style={styles.placeholderNote}>{partnerPlaceholders.note}</Text>
       <ListRow label={partnerPlaceholders.seeAll} onPress={() => router.navigate('/shop')} />
+      <Sheet visible={!!opened} title={opened?.preview?.title ?? opened?.title ?? ''} onClose={() => setOpenId(null)}>
+        {opened ? (
+          <View style={styles.highlightSheet}>
+            <DisclosureLabel type={opened.label === 'Sponsored' ? 'sponsored' : 'partner'} />
+            <Text style={styles.highlightBody}>{opened.preview?.text ?? partnerPlaceholders.noPreview}</Text>
+            <Text style={styles.placeholderNote}>{partnerPlaceholders.fromLine(opened.partner, opened.disclosureType)}</Text>
+            {opened.sourceApproval ? <Text style={styles.placeholderNote}>{opened.sourceApproval}</Text> : null}
+          </View>
+        ) : null}
+      </Sheet>
     </>
   );
 }
@@ -394,6 +523,143 @@ function HomeSkeleton() {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  highlightSheet: {
+    gap: space[12],
+  },
+  highlightBody: {
+    ...type.body,
+    color: c.ink,
+  },
+  chipRow: {
+    gap: space[8],
+    paddingHorizontal: layout.screenEdge,
+  },
+  promoWrap: {
+    gap: space[12],
+  },
+  promoRow: {
+    paddingVertical: space[4],
+  },
+  promoPage: {
+    paddingHorizontal: space[4],
+  },
+  promoCard: {
+    flexDirection: 'row',
+    minHeight: space[48] * 3,
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    overflow: 'hidden',
+  },
+  promoText: {
+    flex: 3,
+    gap: space[8],
+    padding: space[16],
+    justifyContent: 'center',
+  },
+  promoEyebrow: {
+    ...type.caption,
+    fontWeight: '700',
+    letterSpacing: letterSpacing.eyebrow,
+    textTransform: 'uppercase',
+    color: c.highlight,
+  },
+  promoPartner: {
+    color: c.partner,
+  },
+  promoTitle: {
+    ...type.title,
+    fontFamily: type.heading.fontFamily,
+    color: c.ink,
+  },
+  promoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space[8],
+    minHeight: layout.minTouchTarget,
+    paddingHorizontal: space[16],
+    borderRadius: radius.pill,
+    backgroundColor: c.brand,
+  },
+  promoButtonText: {
+    ...type.label,
+    color: c.onBrand,
+  },
+  promoArt: {
+    flex: 2,
+  },
+  dots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: space[8],
+  },
+  dot: {
+    width: space[8],
+    height: space[8],
+    borderRadius: radius.pill,
+    backgroundColor: c.border,
+  },
+  dotOn: {
+    width: space[24],
+    backgroundColor: c.brand,
+  },
+  // Dec 1 (Alyssa): three equal buttons across the full width, instead of small circles pushed right
+  shortcuts: {
+    flexDirection: 'row',
+    gap: space[8],
+  },
+  shortcut: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[8],
+    minHeight: layout.minTouchTarget + space[4],
+    paddingHorizontal: space[8],
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
+  shortcutCircle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcutLabel: {
+    ...type.label,
+    color: c.brand,
+  },
+  bleedRow: {
+    marginHorizontal: -layout.screenEdge,
+    flexGrow: 0,
+  },
+  needRow: {
+    gap: space[12],
+    paddingHorizontal: layout.screenEdge,
+    paddingVertical: space[8],
+  },
+  needTile: {
+    width: space[48] * 2 + space[16],
+    height: space[48] * 2 + space[16],
+    padding: space[12],
+    justifyContent: 'space-between',
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
+  needLabel: {
+    ...type.caption,
+    fontWeight: '600',
+    color: c.ink,
+  },
+  needIcon: {
+    alignSelf: 'flex-end',
+    width: space[32] + space[8],
+    height: space[32] + space[8],
+    borderTopLeftRadius: radius.pill,
+    borderTopRightRadius: radius.pill,
+    borderBottomLeftRadius: radius.small,
+    borderBottomRightRadius: radius.small,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // With the page's own 16 gap, sections sit 24 apart
   section: {
     gap: space[12],

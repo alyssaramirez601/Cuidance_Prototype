@@ -8,18 +8,26 @@ import { OrDivider } from '@/components/OrDivider';
 import { Screen } from '@/components/Screen';
 import { Tabs } from '@/components/Tabs';
 import { TextInput } from '@/components/TextInput';
-import { TopBar } from '@/components/TopBar';
-import { layout, space, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { Icon } from '@/components/Icon';
+import { colors, fontFamily, layout, sizes, space, type } from '@/constants/tokens';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { isGoogleSignInAvailable, useGoogleSignIn } from '@/hooks/useGoogleSignIn';
 import { signIn } from '@/lib/auth';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 // Same collage strip as Create account; the Week 8 Sign in design uses the same artwork
-const footerArt = require('@/assets/images/auth-footer.png');
-const FOOTER_ART_MAX_HEIGHT = 88;
-// Below this the strip reads as a stray stripe, so it's hidden instead
-const FOOTER_ART_MIN_HEIGHT = space[32];
+// Dec 1 design: the collage strip cut from Alyssa's new Sign in designs, one per mode
+const footerArt = {
+  light: require('@/assets/welcome/auth-footer-light.png'),
+  dark: require('@/assets/welcome/auth-footer-dark.png'),
+};
+const FOOTER_RATIO = 816 / 188;
+const heroArt = {
+  light: require('@/assets/welcome/hero-light.png'),
+  dark: require('@/assets/welcome/hero-dark.png'),
+};
+// Short enough that the whole form still fits on one screen (CLAUDE.md); the art crops from the top
+const HERO_HEIGHT = space[48] * 4 + space[24];
 const authTabs = [
   { key: 'create', label: 'Create account' },
   { key: 'sign-in', label: 'Sign in' },
@@ -28,7 +36,7 @@ const authTabs = [
 export default function SignInScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const [artTooShort, setArtTooShort] = useState(false);
+  const { scheme, g } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,14 +62,24 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen compact>
-      <View style={styles.topBar}>
-        <TopBar onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+    <Screen compact background={g.welcomePage}>
+      {/* Dec 1 design: the Welcome collage at the top, with Back on it */}
+      <View style={styles.hero}>
+        <Image source={heroArt[scheme]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          style={styles.back}
+        >
+          <Icon name="back" size={sizes.icon.large} color={colors.light.onBrand} />
+          <Text style={styles.backText}>Back</Text>
+        </Pressable>
       </View>
 
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
-          Welcome back
+          Welcome back.
         </Text>
         <Text style={styles.subtitle}>Pick up where you left off.</Text>
       </View>
@@ -129,23 +147,30 @@ export default function SignInScreen() {
         <Text style={styles.linkLabel}>New to Cuidance? Create account</Text>
       </Pressable>
 
-      {/* Anchored bottom right so the arch never gets cut; hidden when there's only room for a sliver */}
-      <Image
-        source={footerArt}
-        style={[styles.footerArt, artTooShort && styles.footerArtHidden]}
-        contentFit="cover"
-        contentPosition="right bottom"
-        accessible={false}
-        onLayout={(event) => setArtTooShort(event.nativeEvent.layout.height < FOOTER_ART_MIN_HEIGHT)}
-      />
+      {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
+      <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} />
     </Screen>
   );
 }
 
-const useStyles = makeStyles((c) => StyleSheet.create({
-  // The back button lines up with the screen edge, like the design
-  topBar: {
-    marginHorizontal: -space[16],
+const useStyles = makeStyles((c, g) => StyleSheet.create({
+  hero: {
+    height: HERO_HEIGHT,
+    marginHorizontal: -layout.screenEdge,
+    marginTop: -space[8],
+  },
+  back: {
+    position: 'absolute',
+    top: space[8],
+    left: space[16],
+    minHeight: layout.minTouchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[4],
+  },
+  backText: {
+    ...type.label,
+    color: colors.light.onBrand,
   },
   header: {
     gap: space[4],
@@ -154,8 +179,10 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flex: 2,
   },
   title: {
-    ...type.heading,
-    color: c.ink,
+    fontFamily: fontFamily.display,
+    fontSize: type.display.fontSize,
+    lineHeight: type.display.lineHeight,
+    color: g.welcomePage === '#0A2619' ? colors.dark.ink : colors.light.brand,
   },
   subtitle: {
     ...type.body,
@@ -174,15 +201,11 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.label,
     color: c.accent,
   },
-  // Shares any spare height at the bottom, and disappears on short screens so the form still fits
+  // Pushed to the bottom by marginTop auto; the spare height goes above it, never below
   footerArt: {
-    flex: 1,
-    minHeight: 0,
-    maxHeight: FOOTER_ART_MAX_HEIGHT,
+    marginTop: 'auto',
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-  },
-  footerArtHidden: {
-    opacity: 0,
+    aspectRatio: FOOTER_RATIO,
   },
 }));

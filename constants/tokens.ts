@@ -97,6 +97,10 @@ export const colors = {
 } as const;
 
 // ---------------------------------------------------------------------------
+// Skin depth swatches: the 10 published Monk Skin Tone Scale colors, deepest last. The same in both modes,
+// because they stand for skin, not for the theme. Used only for shade swatches, always beside a shade name
+export const skinDepth = ['#F6EDE4', '#F3E7DB', '#F7EAD0', '#EADABA', '#D7BD96', '#A07E56', '#825C43', '#604134', '#3A312A', '#292420'] as const;
+
 // Graphic colors (collage artwork and illustration only, never for meaning)
 // ---------------------------------------------------------------------------
 
@@ -120,6 +124,8 @@ export const graphic = {
     shadowShape: '0 6px 12px rgba(52, 36, 20, 0.22), 0 1px 2px rgba(52, 36, 20, 0.14)',
     // Explore page (Nov 25 design): the paper color its painted art was made on, so the art blends in
     explorePage: '#F8F0E7',
+    // Welcome (Dec 1 design): the paper its painted art was made on
+    welcomePage: '#FCEEE0',
     // Floating tab bar (Nov 25 design)
     nav: '#21332B',
     navBorder: '#21332B',
@@ -143,6 +149,7 @@ export const graphic = {
     shadowLift: 'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px -8px rgba(0, 0, 0, 0.5)',
     shadowShape: '0 6px 12px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3)',
     explorePage: '#112920',
+    welcomePage: '#0A2619',
     nav: '#1C3B2E',
     navBorder: '#5B7767',
     navInk: '#F4F2EC',

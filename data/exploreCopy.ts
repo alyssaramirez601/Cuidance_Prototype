@@ -8,6 +8,17 @@ export const exploreCopy = {
   notifications: 'Notifications',
   forYouEyebrow: 'For you',
   forYouPrompt: 'Take the quiz to explore guidance that starts from what you selected.',
+  // Dec 1 blend: Sephora's Shop tab rows
+  continueTitle: 'Continue exploring',
+  featuredTitle: 'Featured',
+  featured: {
+    quiz: 'Take the guidance quiz',
+    ingredients: 'Ingredient lookup',
+    scan: 'Scan a product',
+    label: 'How to read a product label',
+    shades: 'Finding your shade',
+    fragranceFree: 'Fragrance-free picks',
+  },
   searchLabel: 'Search',
   searchPlaceholder: 'Search products, ingredients, topics',
   shortcuts: { guidance: 'Guidance', products: 'Products', ingredients: 'Ingredients', education: 'Education' },
@@ -31,6 +42,27 @@ export const exploreCopy = {
   articlesHeading: 'Education',
 };
 
+// Search page (Dec 1 blend: Sephora's and Ulta's search screens)
+export const searchCopy = {
+  label: 'Search Cuidance',
+  placeholder: 'Search Cuidance',
+  cancel: 'Cancel',
+  scanTitle: 'Scan a product',
+  scanBody: 'See ingredient notes and how it may fit you',
+  viewedTitle: 'Recently viewed',
+  recentTitle: 'Recent searches',
+  clearAll: 'Clear all',
+  remove: (q: string) => `Remove ${q}`,
+  trendingTitle: 'Trending in Cuidance',
+  // Topics people explore often in the beta's guides and products, each tagged with where it lives
+  trending: [
+    { term: 'Lip oil', area: 'Makeup' },
+    { term: 'Shampoo', area: 'Hair care' },
+    { term: 'Glycerin', area: 'Ingredients' },
+    { term: 'Sunscreen', area: 'Skin care' },
+  ],
+};
+
 export const productsCopy = {
   title: 'Products',
   forYou: 'For you',
@@ -40,6 +72,14 @@ export const productsCopy = {
   forYouEmpty: 'Take the quiz to see products for the care areas you pick.',
   categoryEmpty: 'No products in this category yet.',
   viewProduct: 'View product',
+  // Dec 1 blend: Ulta's filter row and grid
+  myAreas: 'My care areas',
+  fragranceFree: 'Fragrance-free',
+  count: (n: number) => (n === 1 ? '1 product' : `${n} products`),
+  sortLabel: 'Sort:',
+  sorts: { relevant: 'Relevant', fit: 'Best fit', all: 'All' },
+  sortMenu: 'Sort products',
+  shades: 'Has shades',
 };
 
 export const productCopy = {
@@ -67,6 +107,38 @@ export const productCopy = {
   searchAt: (store: string) => `Search at ${store}`,
   // From the clickable prototype, screen 11
   infoOnly: 'Informational only. Not medical advice. Talk to a professional about skin concerns.',
+  // Dec 1 blend (Sephora, Ulta and Morphe product pages). Field names follow the Admin Web Product Library
+  screenTitle: 'Product information',
+  sections: ['Top', 'Highlights', 'Ingredients', 'Fit', 'Similar'],
+  fitTitle: 'Why it may fit you',
+  fitIntro: 'Based on the care areas you picked and what the label says.',
+  fitEdit: 'Update what you shared',
+  highlightsTitle: 'Highlights',
+  highlightsSource: 'From the brand’s website',
+  aboutTitle: 'About the product',
+  whatItIs: 'What it is:',
+  detailsTitle: 'Details',
+  shadesTitle: 'Shades',
+  shadeCount: (n: number) => `${n} shades`,
+  shadeTap: 'Tap a shade to see its name and undertone.',
+  shadeSwatchNote: 'Swatch colors are approximate and show depth only. Try shades on in person, in daylight if you can.',
+  shadeSource: 'Shade list from the brand’s website',
+  detailsIntro: 'Shade names and undertones, so you can narrow down before you try one on.',
+  whyLoveTitle: 'Why you’ll love it',
+  seeIngredients: 'See all ingredients',
+  keyIngredientsTitle: 'Key ingredients',
+  howToTitle: 'How to apply',
+  safetyTitle: 'Safety note',
+  relatedTitle: 'Related guidance',
+  noteRow: 'Ingredient notes',
+  noteCount: (n: number) => (n === 1 ? '1 to know' : `${n} to know`),
+  similarTitle: 'Similar items for you',
+  trust: [
+    { icon: 'check', title: 'Brand-checked', body: 'Details come from the brand’s own website.' },
+    { icon: 'flask', title: 'Ingredient notes', body: 'What to know before you buy, in plain words.' },
+    { icon: 'shield', title: 'Not sponsored', body: 'Guidance here isn’t paid for by brands.' },
+  ] as const,
+  brandLink: (brand: string) => `${brand}, opens the brand’s website`,
 };
 
 export const ingredientsCopy = {
@@ -77,6 +149,7 @@ export const ingredientsCopy = {
   disclaimer: 'Ingredient information is for learning only and is not medical advice.',
   // New
   withNotes: 'Ingredients with reviewed notes',
+  allLetters: 'All',
   resultTitle: 'Ingredient results',
   commonlyUsed: 'Commonly used for',
   noNote: 'Cuidance doesn’t have a reviewed note for this ingredient yet.',
@@ -87,11 +160,14 @@ export const ingredientsCopy = {
 };
 
 export const educationCopy = {
+  fromAdminNote: 'This is a summary. The full article is still being written and reviewed.',
+  byLine: (source: string) => `From ${source}`,
+  featured: 'Featured',
   title: 'Education',
-  intro: 'Search articles, tips, and explainers',
+  intro: 'Search articles, how-to guides, and explainers',
   all: 'All',
-  kinds: ['All', 'Articles', 'Tips', 'Explainers'],
-  readTime: (minutes: number) => `${minutes} min read`,
+  kinds: ['All', 'Articles', 'How-to guides', 'Explainers'],
+  readTime: (minutes?: number) => (minutes ? `${minutes} min read` : 'Short summary'),
   sourcesTitle: 'Sources',
   notFoundTitle: 'Article not found',
   notFoundBody: 'This article may have moved.',
@@ -113,6 +189,8 @@ export const exploreArt: Record<string, number> = {
 
 // Scan, from the clickable prototype screens 08B and 08C. lines marked "New" aren't in the prototype
 export const scanCopy = {
+  resultTitle: 'Scan result',
+  foundEyebrow: 'Found it',
   title: 'Scan a product',
   aim: 'Point at barcode',
   intro: 'Scan while you shop or at home to look up ingredient and product notes.',
@@ -165,7 +243,12 @@ export const scanCopy = {
 
 // New: a department's landing page (Nov 17), modeled on Ulta's and Sephora's category pages
 export const departmentCopy = {
-  shopAll: (department: string) => `Shop all ${department.toLowerCase()}`,
+  // Dec 1 blend: Ulta's drill-down list
+  exploreBy: 'Explore by',
+  ingredientLookup: 'Ingredient lookup',
+  heroCount: (n: number) => (n === 1 ? '1 product, with notes on what may fit you' : `${n} products, with notes on what may fit you`),
+  // Dec 1: "See all", not "Shop all": Cuidance isn't a store
+  shopAll: (department: string) => `See all ${department.toLowerCase()}`,
   seeAll: 'See all',
   seeAllIn: (category: string) => `See all ${category.toLowerCase()}`,
   more: 'More',

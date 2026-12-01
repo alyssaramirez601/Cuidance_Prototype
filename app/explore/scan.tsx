@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { TextInput } from '@/components/TextInput';
 import { layout, radius, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { scanCopy } from '@/data/exploreCopy';
 import { isBarcode } from '@/lib/barcode';
 
@@ -16,6 +16,7 @@ import { isBarcode } from '@/lib/barcode';
 export default function ScanScreen() {
   const styles = useStyles();
   const router = useRouter();
+  const { g } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [typed, setTyped] = useState('');
   const [touched, setTouched] = useState(false);
@@ -51,7 +52,13 @@ export default function ScanScreen() {
               onBarcodeScanned={onScanned}
               accessibilityLabel={scanCopy.aim}
             />
-            <View style={styles.frame} pointerEvents="none" />
+            {/* Dec 1 blend: four corner brackets instead of a full box, like Ulta's scanner */}
+            <View style={styles.frame} pointerEvents="none">
+              <View style={[styles.corner, styles.tl]} />
+              <View style={[styles.corner, styles.tr]} />
+              <View style={[styles.corner, styles.bl]} />
+              <View style={[styles.corner, styles.br]} />
+            </View>
             <View style={styles.aim} pointerEvents="none">
               <Text style={styles.aimText}>{scanCopy.aim}</Text>
             </View>
@@ -67,6 +74,9 @@ export default function ScanScreen() {
         )}
       </View>
 
+      {/* The typing part sits on a sheet that overlaps the camera, like the blend mockup */}
+      <View style={[styles.sheet, { boxShadow: g.shadowPaper }]}>
+      <View style={styles.grabber} />
       <Text style={styles.heading} accessibilityRole="header">
         {scanCopy.orType}
       </Text>
@@ -84,13 +94,15 @@ export default function ScanScreen() {
       />
       <Button label={scanCopy.lookUp} state={valid ? undefined : 'disabled'} onPress={() => open(typed)} />
       <Button label={scanCopy.enterManually} style="ghost" onPress={() => router.push('/explore/add-product')} />
+      </View>
     </Screen>
   );
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
   cameraBox: {
-    aspectRatio: 1,
+    aspectRatio: 4 / 5,
+    marginHorizontal: -layout.screenEdge,
     borderRadius: radius.medium,
     overflow: 'hidden',
     backgroundColor: c.brand,
@@ -102,15 +114,38 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     right: '12%',
     top: '34%',
     bottom: '34%',
-    borderRadius: radius.small,
-    borderWidth: stroke.strong,
+  },
+  corner: {
+    position: 'absolute',
+    width: space[32],
+    height: space[32],
     borderColor: c.onBrand,
+  },
+  tl: { left: 0, top: 0, borderLeftWidth: stroke.strong * 2, borderTopWidth: stroke.strong * 2, borderTopLeftRadius: radius.small },
+  tr: { right: 0, top: 0, borderRightWidth: stroke.strong * 2, borderTopWidth: stroke.strong * 2, borderTopRightRadius: radius.small },
+  bl: { left: 0, bottom: 0, borderLeftWidth: stroke.strong * 2, borderBottomWidth: stroke.strong * 2, borderBottomLeftRadius: radius.small },
+  br: { right: 0, bottom: 0, borderRightWidth: stroke.strong * 2, borderBottomWidth: stroke.strong * 2, borderBottomRightRadius: radius.small },
+  sheet: {
+    gap: space[12],
+    marginTop: -space[48],
+    marginHorizontal: -layout.screenEdge,
+    padding: layout.screenEdge,
+    borderTopLeftRadius: space[24],
+    borderTopRightRadius: space[24],
+    backgroundColor: c.surface,
+  },
+  grabber: {
+    alignSelf: 'center',
+    width: space[32] + space[8],
+    height: space[4],
+    borderRadius: radius.pill,
+    backgroundColor: c.border,
   },
   aim: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: space[16],
+    bottom: space[48] + space[16],
     alignItems: 'center',
   },
   aimText: {
@@ -126,7 +161,8 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     gap: space[12],
-    padding: layout.insideComponent,
+    padding: layout.screenEdge,
+    paddingBottom: space[48] + space[24],
     backgroundColor: c.surfaceWarm,
   },
   permissionTitle: {

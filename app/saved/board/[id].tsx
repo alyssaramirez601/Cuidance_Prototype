@@ -8,14 +8,15 @@ import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { TextInput } from '@/components/TextInput';
 import { Toast } from '@/components/Toast';
 import { layout, radius, space, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { savedCopy } from '@/data/appCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
 import { useSavedResults } from '@/hooks/useSavedResults';
-import { deleteBoard, removePin, type Pin } from '@/lib/boards';
+import { deleteBoard, removePin, saveBoardNote, type Pin } from '@/lib/boards';
 import { pinView, type PinView } from '@/lib/explore';
 
 export default function BoardScreen() {
@@ -27,6 +28,7 @@ export default function BoardScreen() {
 // One board, Pinterest style: pins in two columns, newest first
 function BoardContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { g } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, retry, reload } = useBoards(userId);
@@ -83,7 +85,21 @@ function BoardContent({ userId }: { userId: string }) {
   return (
     <Screen>
       <PageHeader title={board.name} intro={savedCopy.pinCount(board.pins.length)} backTo="/saved" />
+      {/* Dec 1 blend: a cover block made from the first pins, like a Sephora list header */}
+      <View style={[styles.coverBlock, { boxShadow: g.shadowPaper }]}>
+        <View style={[styles.coverCell, styles.coverLead]}>
+          {pins[0] ? <Image source={pins[0].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+        </View>
+        <View style={styles.coverSide}>
+          {[1, 2].map((n) => (
+            <View key={n} style={styles.coverCell}>
+              {pins[n] ? <Image source={pins[n].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+            </View>
+          ))}
+        </View>
+      </View>
       {error ? <Toast type="error" message={error} /> : null}
+      <BoardNote boardId={board.id} initial={board.note} onSaved={reload} />
 
       {pins.length === 0 ? (
         <Text style={styles.empty}>{savedCopy.boardEmpty}</Text>
@@ -92,7 +108,7 @@ function BoardContent({ userId }: { userId: string }) {
           {columns.map((column, ci) => (
             <View key={ci} style={styles.column}>
               {column.map(({ pin, view }) => (
-                <View key={pin.id} style={styles.pin}>
+                <View key={pin.id} style={[styles.pin, { boxShadow: g.shadowLift }]}>
                   <Pressable
                     onPress={() => router.push(view.href as Href)}
                     accessibilityRole="button"
@@ -142,12 +158,42 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flex: 1,
     gap: space[16],
   },
+  coverBlock: {
+    flexDirection: 'row',
+    gap: space[4],
+    height: space[48] * 3,
+    padding: space[4],
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    overflow: 'hidden',
+    backgroundColor: c.surfaceWarm,
+  },
+  coverSide: {
+    flex: 1,
+    gap: space[4],
+  },
+  coverCell: {
+    flex: 1,
+    overflow: 'hidden',
+    borderRadius: radius.small,
+    backgroundColor: c.background,
+  },
+  coverLead: {
+    flex: 2,
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
   pin: {
     gap: space[4],
+    padding: space[8],
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
   },
   pinImage: {
     width: '100%',
-    borderRadius: radius.medium,
+    borderRadius: radius.small,
     marginBottom: space[4],
     backgroundColor: c.surfaceWarm,
   },
@@ -169,3 +215,42 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.accent,
   },
 }));
+
+// A small notes box under the board's title (Dec 1). Saves only when asked, so typing never writes
+function BoardNote({ boardId, initial, onSaved }: { boardId: string; initial: string; onSaved: () => void }) {
+  const [note, setNote] = useState(initial);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const changed = note !== initial;
+  async function save() {
+    setStatus('saving');
+    const result = await saveBoardNote(boardId, note);
+    setStatus(result.ok ? 'saved' : 'error');
+    if (result.ok) onSaved();
+  }
+  return (
+    <View style={noteStyles.box}>
+      <TextInput
+        label={savedCopy.noteLabel}
+        helper={savedCopy.noteHelper}
+        value={note}
+        onChangeText={(t) => {
+          setNote(t);
+          setStatus('idle');
+        }}
+        multiline
+        maxLength={500}
+      />
+      {changed || status === 'saving' ? (
+        <Button label={savedCopy.noteSave} style="secondary" loading={status === 'saving'} onPress={save} />
+      ) : null}
+      {status === 'saved' ? <Toast type="success" message={savedCopy.noteSaved} /> : null}
+      {status === 'error' ? <Toast type="error" message="We couldn’t save that. Check your connection and try again." /> : null}
+    </View>
+  );
+}
+
+const noteStyles = StyleSheet.create({
+  box: {
+    gap: space[8],
+  },
+});

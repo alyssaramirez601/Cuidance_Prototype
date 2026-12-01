@@ -19,7 +19,7 @@ cuidance_prototype/
 │   ├── quiz/
 │   │   ├── [questionId].tsx  One file for every quiz question
 │   │   └── result.tsx        Guidance result
-│   ├── (tabs)/               Home, Explore, Saved, Shop, Profile and the tab bar
+│   ├── (tabs)/               Home, Explore, Saved, Partners (route /shop), Profile and the tab bar
 │   ├── saved/[id].tsx        A reopened saved result
 │   ├── saved/board/[id].tsx  One board: pins in two columns, remove pin, delete board
 │   ├── profile/              Profile pages: attributes, history, privacy, notifications, account
@@ -63,7 +63,9 @@ Signed out
 
 Signed in
 ├── /start                 "Welcome, [name]" (Account created): Start guidance opens the first quiz question
-├── /home, /explore, /saved, /shop, /profile   The five tabs (app/(tabs)/). Shop has tabs All, Offers, Collections, Workshops
+├── /home, /explore, /saved, /shop, /profile   The five tabs (app/(tabs)/). The Shop tab is labeled Partners (Dec 1) and filters All, Offers, Collections, Workshops
+├── /search                Search page: recent searches and recently viewed (kept on the phone), trending topics, results
+├── /profile/help          Help and support: answers for the Admin Web's Account Support request types
 ├── /saved/[id]            A saved result, rebuilt from its saved answers. Read-only, back goes to Saved
 ├── /saved/board/[id]      One board (Pinterest style). Pins open their product, article or result
 ├── /shop/product/[id]     A partner product, labeled Partner content, with Open partner site (no checkout)
@@ -74,6 +76,7 @@ Signed in
 ├── /profile/privacy       Privacy choices and the Privacy & Trust sheet
 ├── /profile/notifications Notification choices
 ├── /profile/account       Change the display name, send a password reset link
+├── /profile/appearance    Use system settings, Light or Dark (its own page since Dec 1)
 ├── /explore/products      Browse by department, category and subcategory (Ulta and Sephora style), or "For you"
 ├── /explore/product/[id]  Label facts, ingredients with reviewed notes, where to buy
 ├── /explore/ingredients   Ingredient lookup
@@ -88,14 +91,19 @@ Signed in
 └── /dev                   Temporary component screen
 ```
 
-Saved › Guidance reads `saved_results`. Saved › Products and Owned read `user_products` (saved, owned and the owned-product reflection). A saved partner product is stored as `partner:<id>` and can only be saved, not owned or pinned. Saved › Boards reads `boards` and `board_pins` (a pin is a product, article or saved result; Add to board lives on product and article pages). Boards replace Routines. Scan's Add manually writes to `product_submissions` for review in the Admin Web, and Profile › Products you added reads them back with their status. Shop and Home's Partner Highlights read the local sample file `data/partnerContent.ts` (no partner table yet).
+Saved › Guidance reads `saved_results`. Saved › Products and Owned read `user_products` (saved, owned and the owned-product reflection). A saved partner product is stored as `partner:<id>` and can only be saved, not owned or pinned. Saved › Boards reads `boards` and `board_pins` (a pin is a product, article or saved result; Add to board lives on product and article pages). Boards replace Routines, and each board has an optional `note` (Dec 1, Saved Routine Notes). Scan's Add manually writes to `product_submissions` for review in the Admin Web, and Profile › Products you added reads them back with their status. Partners and Home's Partner Highlights read the local sample file `data/partnerContent.ts` (no partner table yet). Product pages read `data/productLibrary.ts`, a copy of the Admin Web's Product Library (claims, safety note, description, links).
 
 ## 4. Where state lives
 
 - **Supabase holds the data:** who is signed in, their answers, and their saved results. If it matters after the app closes, it lives in Supabase.
 - **The app holds UI state only:** which answer is selected before saving, which tab or pop-up is open, loading and error messages.
 - **Privacy and notification choices** are kept on the phone with AsyncStorage (`lib/profile.ts`) for the beta, because nothing reads them yet and there's no database column for them.
-- **Light or dark mode** (Match my phone, Light, Dark) is kept on the phone with AsyncStorage (`hooks/useTheme.tsx`, key `cuidance.appearance`). So is the day the full splash last played (`hooks/useSplash.ts`, key `cuidance.splash.lastFullDay`).
+- **Recent searches and recently viewed products** stay on the phone with AsyncStorage (`lib/recent.ts`, keys `cuidance.recentSearches` and `cuidance.recentlyViewed`).
+- **Tab bar on every signed-in page** (Dec 1): `components/StackTabBar.tsx` shows the same bar under pages that open on top of the tabs (Explore, Saved, Partners and Profile pages, search and the result). Quiz questions and Getting started don't show it.
+- **Notifications dropdown** (Dec 1): every bell opens `components/NotificationsMenu.tsx`, which lists reviewed product submissions, the latest saved result and the next partner workshop (labeled Partner). Nothing is stored; it reads `product_submissions` and `saved_results`.
+- **Shades** for complexion products live in `data/shades.ts` (copied from brand sites) until the Admin Web has a shades field.
+- **Result art** is picked from the result name in `lib/resultArt.ts`, so the result screen and its Saved card always show the same picture. Saved › Guidance also shows a boards row and recently saved products (Dec 1 blend).
+- **Light or dark mode** (Use system settings, Light, Dark) is kept on the phone with AsyncStorage (`hooks/useTheme.tsx`, key `cuidance.appearance`). So is the day the full splash last played (`hooks/useSplash.ts`, key `cuidance.splash.lastFullDay`).
 - **The sign-in session** is kept on the phone with AsyncStorage (through `lib/supabase.ts`) so people stay signed in.
 - **The result** is built in the app (`lib/buildResult.ts`) from the saved answers plus the local content in `data/`. It is never stored as text.
 - Screens never call Supabase directly. They use a hook, and the hook uses `lib/`.

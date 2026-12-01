@@ -1,16 +1,20 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Checkbox } from '@/components/Checkbox';
 import { LoadingState } from '@/components/LoadingState';
+import type { IconName } from '@/components/Icon';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { SettingRow } from '@/components/SettingRow';
 import { Toast } from '@/components/Toast';
-import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { layout, radius, space, type } from '@/constants/tokens';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { notificationsCopy, profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useDeviceSettings } from '@/hooks/useDeviceSettings';
+
+// Guidance updates, saved reminders, partner highlights, email
+const ICONS: IconName[] = ['book', 'saved', 'partners', 'bell'];
 
 // Prototype screen 24. Nothing sends notifications in the beta yet; this records the choice
 export default function NotificationsScreen() {
@@ -21,6 +25,7 @@ export default function NotificationsScreen() {
 
 function NotificationsContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { g } = useTheme();
   const { values, toggle, persist, save } = useDeviceSettings('notifications', userId);
 
   if (!values) return <LoadingState label={profileCopy.loading} />;
@@ -37,12 +42,17 @@ function NotificationsContent({ userId }: { userId: string }) {
     >
       <PageHeader title={notificationsCopy.title} intro={notificationsCopy.intro} art={profileArt.notifications} />
 
-      <View style={styles.card}>
+      <View style={[styles.card, { boxShadow: g.shadowLift }]}>
         {notificationsCopy.toggles.map((item, index) => (
-          <View key={item.title} style={styles.item}>
-            <Checkbox label={item.title} state={values[index] ? 'checked' : 'unchecked'} onPress={() => toggle(index)} />
-            <Text style={styles.detail}>{item.detail}</Text>
-          </View>
+          <SettingRow
+            key={item.title}
+            icon={ICONS[index] ?? 'bell'}
+            tint={[g.green, g.clay, g.waveBlue, g.olive][index % 4]}
+            title={item.title}
+            detail={item.detail}
+            value={Boolean(values[index])}
+            onChange={() => toggle(index)}
+          />
         ))}
       </View>
 
@@ -53,21 +63,10 @@ function NotificationsContent({ userId }: { userId: string }) {
 
 const useStyles = makeStyles((c) => StyleSheet.create({
   card: {
-    gap: space[16],
-    padding: layout.insideComponent,
+    paddingHorizontal: layout.insideComponent,
+    paddingVertical: space[8],
     borderRadius: radius.medium,
-    borderWidth: stroke.default,
-    borderColor: c.border,
     backgroundColor: c.surface,
-  },
-  item: {
-    gap: space[4],
-  },
-  // Lines up under the label, past the checkbox and its gap
-  detail: {
-    ...type.caption,
-    color: c.inkMuted,
-    paddingLeft: sizes.checkboxBox + space[12],
   },
   note: {
     ...type.caption,

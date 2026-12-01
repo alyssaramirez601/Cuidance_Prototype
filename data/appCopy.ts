@@ -114,6 +114,20 @@ export const resultLabels = {
 // Home, from the Week 8 Step 5 Home hi-fi (07 and 07B). "Good afternoon" and "Good evening"
 // follow "Good morning" from the design
 export const homeCopy = {
+  // Dec 1 blend: Ulta's shortcut buttons and Sephora's "Need a little guidance?" row
+  shortcuts: { result: 'Results', lists: 'Lists', scan: 'Scan' },
+  needTitle: 'Need a little guidance?',
+  promo: {
+    partnerTag: 'Partner',
+    learnTag: 'Learn something new',
+    workshops: 'Workshops with our partners',
+    workshopsButton: 'See workshops',
+    ingredients: 'What does that ingredient do?',
+    ingredientsButton: 'Look it up',
+    shades: 'Finding shades for every skin tone',
+    shadesButton: 'Read the guide',
+  },
+  need: { ingredients: 'Ingredient lookup', shades: 'Finding your shade', label: 'How to read a label', newProduct: 'Trying something new' },
   loading: 'Loading Home',
   loadError: 'We couldn’t load your Home screen. Check your connection and try again.',
   morning: 'Good morning',
@@ -134,7 +148,7 @@ export const homeCopy = {
   attributesDetail: 'See what shapes your guidance',
   guidesTitle: 'Guides and tips',
   seeAll: 'See all',
-  readTime: (minutes: number) => `${minutes} min read`,
+  readTime: (minutes?: number) => (minutes ? `${minutes} min read` : 'Short summary'),
   // Home v2 (Alyssa, Nov 25, 2026)
   careTitle: 'Your care, at a glance',
   viewAll: 'View all',
@@ -149,14 +163,22 @@ export const homeCopy = {
 // The note line makes sure nobody mistakes these for real products
 export const partnerPlaceholders = {
   title: 'Partner Highlights',
-  filters: ['Today’s trends', 'Best sellers', 'New arrivals'],
-  note: 'Sample partner content. Cuidance has no real partnerships yet.',
-  seeAll: 'See all in Shop',
+  // Dec 1 (Alyssa): the items come from the Admin Web, so the chips filter by its two labels
+  filters: ['All', 'Partner content', 'Sponsored'],
+  noneYet: 'Nothing approved here yet.',
+  noPreview: 'The partner’s preview for this piece isn’t ready yet.',
+  fromLine: (partner: string, disclosure: string) => `${partner} · ${disclosure}`,
+  note: 'Sample partner content from the Admin Web. Cuidance has no real partnerships yet.',
+  seeAll: 'See all in Partners',
 };
 
 // Saved, from the Week 8 Step 5 Saved hi-fi (15 to 18)
 export const savedCopy = {
   title: 'Saved',
+  boardsRowTitle: 'Your boards',
+  seeAll: 'See all',
+  seeAllBoards: 'See all boards',
+  recentProductsTitle: 'Recently saved products',
   intro: 'Your guidance, products and boards in one place.',
   loading: 'Loading your saved guidance',
   tabs: [
@@ -208,6 +230,13 @@ export const savedCopy = {
   pinCount: (n: number) => (n === 1 ? '1 pin' : `${n} pins`),
   boardsLoading: 'Loading your boards',
   addToBoard: 'Add to board',
+  // Board notes (Dec 1): the admin's "Saved Routine Notes"
+  noteLabel: 'Notes',
+  noteHelper: 'Jot down how you use these, or what to try next. Only you can see this.',
+  noteSave: 'Save note',
+  noteSaved: 'Note saved',
+  // Dec 1 blend: the product page's bottom bar, like Ulta's add button but for lists, not a cart
+  saveToList: 'Save to a list',
   chooseBoard: 'Choose a board',
   pinned: (board: string) => `Added to ${board}`,
   alreadyPinned: 'On this board',

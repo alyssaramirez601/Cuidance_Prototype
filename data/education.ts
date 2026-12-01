@@ -6,15 +6,21 @@
 import type { CareArea } from '@/data/outcomeTypes';
 import { emergencyLine } from '@/data/safety';
 import { labelGuide } from '@/data/labelGuide';
+import { adminGuidance } from '@/data/adminContent';
 
-export type ArticleKind = 'Article' | 'Tip' | 'Explainer';
+// Matches the Admin Web's Guidance Content types (Dec 1): Educational article, How-to guide, Explainer
+// Same three labels as the Admin Web's guidance types
+export type ArticleKind = 'Educational article' | 'How-to guide' | 'Explainer';
 
 export type Article = {
   id: string;
   title: string;
   area: CareArea;
   kind: ArticleKind;
-  minutes: number;
+  // Admin Web guidance has no read time yet, so it's left out rather than guessed
+  minutes?: number;
+  // Set for guidance that comes from the Admin Web, which only has a summary so far
+  fromAdmin?: { source: string };
   paragraphs: string[];
   // Kept visible on its own, never folded into the paragraphs
   safety?: string;
@@ -23,7 +29,7 @@ export type Article = {
   sources: { title: string; url: string }[];
 };
 
-export const articles: Article[] = [
+const writtenArticles: Article[] = [
   {
     id: 'read-a-label',
     title: 'How to read a product label',
@@ -46,7 +52,7 @@ export const articles: Article[] = [
     id: 'ingredient-lists',
     title: 'Ingredient lists, in plain language',
     area: 'products',
-    kind: 'Article',
+    kind: 'Educational article',
     minutes: 2,
     paragraphs: [
       'A product’s ingredient list explains what is included, but it does not establish how it will feel or work for you.',
@@ -69,7 +75,7 @@ export const articles: Article[] = [
     id: 'new-product',
     title: 'Trying a new product',
     area: 'skin',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before using a new product widely, you may want to try it on a small area first. The American Academy of Dermatology suggests testing twice a day for seven to ten days. For a cleanser, follow its usual rinse-off directions. Stop if a reaction appears.',
@@ -89,7 +95,7 @@ export const articles: Article[] = [
     id: 'shades-every-tone',
     title: 'Shades for every skin tone',
     area: 'makeup',
-    kind: 'Article',
+    kind: 'Educational article',
     minutes: 2,
     paragraphs: [
       'Every depth has a range of undertones, from pink or red to golden, neutral and olive. Compare depth first, then color direction.',
@@ -108,7 +114,7 @@ export const articles: Article[] = [
     id: 'dye-and-heat',
     title: 'Hair dye and heat smoothing safety',
     area: 'hair',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before each dye use, follow the label’s skin-test instructions, even if you have used that dye before. FDA advises testing two days before use, including for salon coloring. If a reaction appears, do not use the dye.',
@@ -127,7 +133,7 @@ export const articles: Article[] = [
     id: 'body-new-product',
     title: 'Testing a new body product',
     area: 'body',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before using an unfamiliar skin-care product widely, you may want to test it on a small area first. AAD suggests testing twice a day for seven to ten days. Follow the product’s usual directions, including rinsing off a cleanser. Stop if a reaction appears.',
@@ -143,3 +149,31 @@ export const articles: Article[] = [
     ],
   },
 ];
+
+const AREA_FOR: Record<string, CareArea> = { Skin: 'skin', Hair: 'hair', Makeup: 'makeup', Body: 'body' };
+
+// The Admin Web's published guidance (Dec 1). Only its title, summaries and type exist, so the article
+// shows those and says the full article is on its way, instead of new advice written here
+const adminArticles: Article[] = adminGuidance
+  .filter((g) => g.status === 'Published')
+  .map((g) => ({
+    id: `admin-${g.id}`,
+    title: g.title,
+    area: AREA_FOR[g.careArea] ?? 'products',
+    kind: g.type,
+    paragraphs: [g.summary, g.longSummary].filter(Boolean),
+    codes: [],
+    sources: [],
+    fromAdmin: { source: g.source },
+  }));
+
+export const articles: Article[] = [...writtenArticles, ...adminArticles];
+
+// Where a product's "Related guidance" row goes. Admin guidance opens its own page; the admin's two
+// educational links open the written article that covers the same thing
+export function articleIdForGuidance(id: string): string | null {
+  if (id === 'e1') return 'ingredient-lists';
+  if (id === 'e2') return 'read-a-label';
+  const article = adminArticles.find((a) => a.id === `admin-${id}`);
+  return article ? article.id : null;
+}

@@ -17,19 +17,19 @@ type QuizProgressProps = {
 export function QuizProgress({ label, current, total }: QuizProgressProps) {
   const styles = useStyles();
   const reduced = useReducedMotion();
-  const [fill] = useState(() => new Animated.Value(reduced ? current / total : Math.max(0, (current - 1) / total)));
+  const [fill] = useState(() => new Animated.Value(reduced ? 1 : 0));
   const splitAt = label.lastIndexOf(' · ');
   const section = splitAt === -1 ? label : label.slice(0, splitAt);
   const count = splitAt === -1 ? '' : label.slice(splitAt + 3);
   const ofTotal = count.replace(/^\d+\s*/, '');
 
   useEffect(() => {
-    const to = current / total;
     if (reduced) {
-      fill.setValue(to);
+      fill.setValue(1);
       return;
     }
-    Animated.spring(fill, { toValue: to, delay: 150, speed: 8, bounciness: 8, useNativeDriver }).start();
+    fill.setValue(0);
+    Animated.spring(fill, { toValue: 1, delay: 150, speed: 8, bounciness: 8, useNativeDriver }).start();
   }, [current, total, fill, reduced]);
 
   return (
@@ -46,8 +46,14 @@ export function QuizProgress({ label, current, total }: QuizProgressProps) {
           {section}
         </Text>
       </View>
-      <View style={styles.track}>
-        <Animated.View style={[styles.fill, { transform: [{ scaleX: fill }] }]} />
+      {/* Dec 1 blend: one segment per step, like Ulta's quiz. The current step's segment fills with a spring */}
+      <View style={styles.segments}>
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} style={styles.track}>
+            {i < current - 1 ? <View style={styles.done} /> : null}
+            {i === current - 1 ? <Animated.View style={[styles.fill, { transform: [{ scaleX: fill }] }]} /> : null}
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -74,7 +80,17 @@ const useStyles = makeStyles((c, g) =>
       textTransform: 'uppercase',
       letterSpacing: letterSpacing.eyebrow,
     },
+    segments: {
+      flexDirection: 'row',
+      gap: space[4],
+    },
+    done: {
+      height: '100%',
+      borderRadius: radius.pill,
+      backgroundColor: g.terracottaBold,
+    },
     track: {
+      flex: 1,
       height: sizes.progressTrackHeight,
       borderRadius: radius.pill,
       backgroundColor: c.border,

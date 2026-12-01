@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import type { ReactNode, RefObject } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { layout, space, stroke } from '@/constants/tokens';
@@ -16,14 +16,17 @@ type ScreenProps = {
   footerDivider?: boolean;
   // Replaces the page color. Only the Welcome screen uses it, for Grounded Green in dark mode
   background?: string;
+  // For pages that jump to a section, like the product page's section tabs
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 };
 
-export function Screen({ children, centered = false, footer, compact = false, footerDivider = true, background }: ScreenProps) {
+export function Screen({ children, centered = false, footer, compact = false, footerDivider = true, background, scrollRef }: ScreenProps) {
   const styles = useStyles();
   return (
     <SafeAreaView style={[styles.safe, background ? { backgroundColor: background } : null]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={[styles.content, compact && styles.compact, centered && styles.centered]}
           keyboardShouldPersistTaps="handled"
         >

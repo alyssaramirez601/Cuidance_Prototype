@@ -14,7 +14,7 @@ import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { Toast } from '@/components/Toast';
 import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
-import { makeStyles, useColors } from '@/hooks/useTheme';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { areaLabels, emptyResult, savedCopy, evidenceIntro, evidenceKey, resultLabels, sectionTitles } from '@/data/appCopy';
 import { labelGuide } from '@/data/labelGuide';
 import type { CareArea, Evidence } from '@/data/outcomeTypes';
@@ -27,6 +27,7 @@ import { hasResult } from '@/lib/buildResult';
 import type { SavedAnswers } from '@/lib/quizFlow';
 import { visibleQuestionIds, answerTags } from '@/lib/quizFlow';
 import { clearAnswers, saveResult } from '@/lib/results';
+import { RESULT_ART_RATIO, resultArtFor } from '@/lib/resultArt';
 
 // Three visible at once; the rest stay one tap deeper, never dropped
 const VISIBLE_AT_ONCE = 3;
@@ -42,17 +43,9 @@ type SheetContent = {
 
 // Non-figurative hero (no person, a team decision), made in the Welcome collage style from the
 // artwork kit prompt 07, and the collage strip from the chosen quiz hi-fi
-// Two heroes, so results don't all look the same (Week 8 crit: rotate a small set). The pick comes
-// from the result name, so a saved result always reopens with the same art
-const heroArts = [require('@/assets/images/result-hero.png'), require('@/assets/images/result-hero-b.png')];
 const footerArt = require('@/assets/images/quiz-footer.png');
-const HERO_RATIO = 1807 / 870;
+const HERO_RATIO = RESULT_ART_RATIO;
 
-function heroFor(name: string) {
-  let sum = 0;
-  for (const char of name) sum += char.charCodeAt(0);
-  return heroArts[sum % heroArts.length];
-}
 const FOOTER_ART_HEIGHT = space[48];
 
 export default function ResultScreen() {
@@ -106,6 +99,7 @@ type ResultViewProps = {
 export function ResultView({ userId, result, answers, savedMode }: ResultViewProps) {
   const styles = useStyles();
   const c = useColors();
+  const { g } = useTheme();
   const router = useRouter();
   const [activeArea, setActiveArea] = useState<CareArea>(result.areas[0]);
   const [sheet, setSheet] = useState<SheetContent | null>(null);
@@ -173,16 +167,18 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
         <Text style={styles.topTitle}>{savedMode ? savedCopy.backToSaved : resultLabels.screenTitle}</Text>
       </View>
 
-      <Image source={heroFor(result.name.headline)} style={styles.hero} contentFit="cover" accessible={false} />
-
-      <View style={styles.nameBlock}>
-        <Text style={styles.eyebrow}>{resultLabels.eyebrow}</Text>
-        <Text style={styles.headline} accessibilityRole="header">
-          {result.name.headline}
-        </Text>
-        <Text style={styles.subtitle}>{result.name.subtitle}</Text>
-        <Text style={styles.body}>{result.exploration}</Text>
+      {/* Dec 1 blend: the name sits on a Grounded Green guidance card with the result art on top */}
+      <View style={[styles.guideCard, { boxShadow: g.shadowPaper }]}>
+        <Image source={resultArtFor(result.name.headline)} style={styles.hero} contentFit="cover" accessible={false} />
+        <View style={styles.nameBlock}>
+          <Text style={styles.eyebrow}>{resultLabels.eyebrow}</Text>
+          <Text style={styles.headline} accessibilityRole="header">
+            {result.name.headline}
+          </Text>
+          <Text style={styles.subtitle}>{result.name.subtitle}</Text>
+        </View>
       </View>
+      <Text style={styles.body}>{result.exploration}</Text>
 
       {tags.length ? (
         // Shows the answers the guidance is built from, with a way back to change them
@@ -228,17 +224,27 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       {result.startHere.length ? (
         <Section title={sectionTitles.startHere}>
           {result.startHere.map((point, index) => (
-            <ListRow
+            // Numbered cards, like the blend mockup, so the first three steps read as a short plan
+            <Pressable
               key={point.code}
-              label={point.text}
               onPress={() => openPoint(point, `${sectionTitles.startHere} · ${index + 1}`)}
-              leading={
-                <View style={styles.startNumber}>
-                  <Text style={styles.startNumberText}>{index + 1}</Text>
-                </View>
-              }
-              trailing={point.evidence ? <EvidenceDots evidence={point.evidence} /> : null}
-            />
+              accessibilityRole="button"
+              accessibilityLabel={`${index + 1}. ${point.text}`}
+              style={[styles.startCard, { boxShadow: g.shadowLift }]}
+            >
+              <View style={[styles.startNumber, { backgroundColor: [g.clay, g.green, g.waveBlue][index % 3] }]}>
+                <Text style={styles.startNumberText}>{index + 1}</Text>
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.label}>{point.text}</Text>
+                {point.evidence ? (
+                  <View style={styles.startDots}>
+                    <EvidenceDots evidence={point.evidence} />
+                  </View>
+                ) : null}
+              </View>
+              <Icon name="chevron" size={sizes.icon.medium} color={c.inkMuted} />
+            </Pressable>
           ))}
         </Section>
       ) : null}
@@ -551,31 +557,49 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.label,
     color: c.ink,
   },
+  guideCard: {
+    overflow: 'hidden',
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48] * 2,
+    backgroundColor: c.brand,
+  },
   nameBlock: {
     gap: space[8],
+    padding: space[24],
+    paddingBottom: space[32],
+  },
+  startCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    minHeight: layout.minTouchTarget,
+    padding: layout.insideComponent,
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
+  startDots: {
+    marginTop: space[8],
   },
   eyebrow: {
     ...type.caption,
     fontFamily: type.label.fontFamily,
-    color: c.highlight,
+    color: c.onBrand,
     textTransform: 'uppercase',
     letterSpacing: letterSpacing.eyebrow,
   },
   headline: {
     ...type.display,
-    color: c.ink,
+    color: c.onBrand,
   },
   subtitle: {
     ...type.body,
-    color: c.inkMuted,
+    color: c.onBrand,
   },
   section: {
     gap: space[12],
     paddingTop: space[24],
   },
-  // Edge to edge under the top bar
   hero: {
-    marginHorizontal: -layout.screenEdge,
     aspectRatio: HERO_RATIO,
   },
   basedOn: {
@@ -634,11 +658,10 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: c.selectedSurface,
   },
   startNumberText: {
     ...type.label,
-    color: c.selected,
+    color: c.ink,
   },
   list: {
     gap: space[12],

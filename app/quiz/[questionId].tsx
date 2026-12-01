@@ -9,7 +9,7 @@ import { LoadingState } from '@/components/LoadingState';
 import { AnswerOption, type AnswerOptionState } from '@/components/AnswerOption';
 import { QuizProgress } from '@/components/QuizProgress';
 import { Screen } from '@/components/Screen';
-import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { layout, radius, sizes, space, type } from '@/constants/tokens';
 import { makeStyles, useColors } from '@/hooks/useTheme';
 import { quizQuestions } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/quiz';
@@ -152,11 +152,10 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
       </View>
 
       <View style={styles.options} accessibilityRole={isSingle ? 'radiogroup' : undefined}>
-        {question.options.map((option, index) => (
+        {question.options.map((option) => (
           <AnswerOption
             key={option.id}
-            look="row"
-            letter={String.fromCharCode(97 + index)}
+            look="pill"
             label={option.label}
             indicator={isSingle ? 'radio' : 'checkbox'}
             state={optionState(option.id)}
@@ -216,9 +215,9 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.body,
     color: c.inkMuted,
   },
+  // Dec 1 blend: pill answers with room between them
   options: {
-    borderTopWidth: stroke.strong,
-    borderTopColor: c.ink,
+    gap: space[8],
   },
   flex: {
     flex: 1,

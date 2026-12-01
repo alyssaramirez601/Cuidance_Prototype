@@ -23,6 +23,41 @@ export const profileCopy = {
   },
   signOut: 'Sign out',
   signingOut: 'Signing out',
+  // Dec 1 blend: Ulta's account page (greeting and circle grid) with Sephora's Beauty Preferences card
+  hello: (name: string) => (name ? `Hello, ${name}` : 'Hello'),
+  grid: {
+    results: 'Your results',
+    lists: 'Saved lists',
+    attributes: 'Your attributes',
+    history: 'Guidance history',
+    notifications: 'Notifications',
+    privacy: 'Privacy',
+  },
+  prefsTitle: 'Beauty preferences',
+  prefsCount: (done: number, total: number) => `${done} of ${total} done`,
+  prefsBody: 'Share details for each care area so Cuidance can explain fit.',
+  prefsDone: 'Thanks for sharing. Edit anytime.',
+  moreRows: {
+    appearance: 'Appearance',
+    help: 'Help and support',
+  },
+};
+
+// Help and support (Dec 1). The Admin Web's Account Support handles these request types; until requests
+// are connected, each topic answers the common question and points to the right setting
+export const helpCopy = {
+  title: 'Help and support',
+  intro: 'Answers to common questions. Tap a topic to see what to do, or email us at the bottom.',
+  topics: [
+    { id: 'access', title: 'I can’t get into my account', body: 'On Sign in, use Forgot password to get a reset link by email. If the email doesn’t arrive, check your spam folder.', action: 'Go to Sign in', to: '/sign-in' },
+    { id: 'privacy', title: 'A question about privacy settings', body: 'Your answers shape your guidance only. You can turn personalization and partner content on or off anytime.', action: 'Open Privacy & trust', to: '/profile/privacy' },
+    { id: 'details', title: 'Update my account details', body: 'Change your name or password in Account settings. Light and dark mode are under Profile › Appearance.', action: 'Open Account settings', to: '/profile/account' },
+    { id: 'guest', title: 'A question about the guest preview', body: 'In the guest preview you can try the quiz and explore, but nothing is saved until you create an account.', action: 'Create an account', to: '/create-account' },
+  ],
+  stillNeed: 'Still need help? Email the Cuidance team and we’ll get back to you.',
+  emailLabel: 'Email help@cuidance.app',
+  email: 'help@cuidance.app',
+  emailSubject: 'Cuidance help',
 };
 
 export const attributesCopy = {
@@ -95,7 +130,8 @@ export const accountCopy = {
   nameRequired: 'Enter your name.',
   // New (Nov 20): light and dark mode. System follows the phone's setting
   appearanceTitle: 'Appearance',
-  appearanceSystem: 'Match my phone',
+  appearanceIntro: 'Choose how Cuidance looks. Use system settings follows your phone’s light or dark mode.',
+  appearanceSystem: 'Use system settings',
   appearanceLight: 'Light',
   appearanceDark: 'Dark',
   appearanceDetail: 'Saved on this device only.',
@@ -135,4 +171,18 @@ export const profileArt = {
     body: require('@/assets/art-library/area-body.png'),
     products: require('@/assets/art-library/area-products.png'),
   } as Record<string, number>,
+};
+
+// The bell's dropdown (Dec 1, Alyssa). Lists only real events, never sample ones
+export const notificationsMenuCopy = {
+  title: 'Notifications',
+  close: 'Close notifications',
+  loading: 'Loading notifications',
+  empty: 'You’re all caught up. Updates about your guidance and products you add will show here.',
+  partner: 'Partner',
+  submission: (name: string, approved: boolean) => (approved ? `${name} was approved` : `${name} wasn’t approved`),
+  submissionDetail: 'A product you added was reviewed',
+  result: (name: string) => `${name} is saved`,
+  resultDetail: 'Your latest result, ready to revisit',
+  settings: 'Notification settings',
 };

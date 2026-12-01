@@ -2,15 +2,18 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Checkbox } from '@/components/Checkbox';
+import { Image } from 'expo-image';
+
+import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
 import { PrivacySheet } from '@/components/PrivacySheet';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { SettingRow } from '@/components/SettingRow';
 import { Toast } from '@/components/Toast';
-import { layout, radius, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { layout, radius, sizes, space, type } from '@/constants/tokens';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { privacyCopy, profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useDeviceSettings } from '@/hooks/useDeviceSettings';
@@ -24,6 +27,8 @@ export default function PrivacyScreen() {
 
 function PrivacyContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const c = useColors();
+  const { g } = useTheme();
   const { values, toggle, persist, save } = useDeviceSettings('privacy', userId);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -39,11 +44,26 @@ function PrivacyContent({ userId }: { userId: string }) {
         </>
       }
     >
-      <PageHeader title={privacyCopy.title} intro={privacyCopy.intro} art={profileArt.privacy} />
+      <PageHeader title={privacyCopy.title} />
+      {/* Dec 1 blend: a calm banner up top that says what Cuidance does with answers */}
+      <View style={[styles.banner, { boxShadow: g.shadowPaper }]}>
+        <View style={styles.bannerIcon}>
+          <Icon name="shield" size={sizes.icon.large} color={c.brand} />
+        </View>
+        <Text style={styles.bannerText}>{privacyCopy.intro}</Text>
+        <Image source={profileArt.privacy} style={styles.bannerArt} contentFit="contain" accessible={false} />
+      </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card, { boxShadow: g.shadowLift }]}>
         {privacyCopy.toggles.map((label, index) => (
-          <Checkbox key={label} label={label} state={values[index] ? 'checked' : 'unchecked'} onPress={() => toggle(index)} />
+          <SettingRow
+            key={label}
+            icon={(['quiz', 'partners', 'bell'] as const)[index] ?? 'shield'}
+            tint={[g.green, g.clay, g.waveBlue][index % 3]}
+            title={label}
+            value={Boolean(values[index])}
+            onChange={() => toggle(index)}
+          />
         ))}
       </View>
 
@@ -58,12 +78,37 @@ function PrivacyContent({ userId }: { userId: string }) {
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
-  card: {
-    gap: space[16],
-    padding: layout.insideComponent,
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[16],
     borderRadius: radius.medium,
-    borderWidth: stroke.default,
-    borderColor: c.border,
+    borderBottomRightRadius: space[48],
+    overflow: 'hidden',
+    backgroundColor: c.successSurface,
+  },
+  bannerIcon: {
+    width: space[48],
+    height: space[48],
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surface,
+  },
+  bannerText: {
+    ...type.caption,
+    flex: 1,
+    color: c.ink,
+  },
+  bannerArt: {
+    width: space[48] + space[16],
+    height: space[48] + space[16],
+  },
+  card: {
+    paddingHorizontal: layout.insideComponent,
+    paddingVertical: space[8],
+    borderRadius: radius.medium,
     backgroundColor: c.surface,
   },
   sectionTitle: {

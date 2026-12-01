@@ -8,15 +8,16 @@ import { PageHeader } from '@/components/PageHeader';
 import { ProductThumb } from '@/components/ProductThumb';
 import { Screen } from '@/components/Screen';
 import { layout, radius, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { areaLabels } from '@/data/appCopy';
 import { ingredientsCopy } from '@/data/exploreCopy';
-import { ingredientArt, noteArea, notesFor, productsWithIngredient } from '@/lib/explore';
+import { noteArea, notesFor, productsWithIngredient } from '@/lib/explore';
 
 // Prototype screen 11. Shows only reviewed notes (with their care area and evidence), never a guessed role
 export default function IngredientScreen() {
   const styles = useStyles();
   const router = useRouter();
+  const { g } = useTheme();
   const { name = '' } = useLocalSearchParams<{ name: string }>();
   const notes = notesFor(name);
   const found = productsWithIngredient(name);
@@ -32,7 +33,19 @@ export default function IngredientScreen() {
 
   return (
     <Screen>
-      <PageHeader title={name} art={ingredientArt(name)} backTo="/explore/ingredients" />
+      <PageHeader title={ingredientsCopy.title} backTo="/explore/ingredients" />
+      {/* Dec 1 blend: the same paper arch as the lookup list, grown into a hero card */}
+      <View style={[styles.hero, { boxShadow: g.shadowPaper }]}>
+        <View style={[styles.arch, { backgroundColor: g.clay }]}>
+          <Text style={styles.archLetter}>{name.charAt(0).toUpperCase()}</Text>
+        </View>
+        <View style={styles.heroText}>
+          <Text style={styles.heroTitle} accessibilityRole="header">
+            {name}
+          </Text>
+          {notes[0] ? <Text style={styles.heroBody}>{notes[0].role}</Text> : null}
+        </View>
+      </View>
 
       <View style={styles.section}>
         <Text style={styles.eyebrow} accessibilityRole="header">
@@ -80,6 +93,44 @@ function capitalize(text: string): string {
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: space[16],
+    padding: space[16],
+    paddingTop: space[24],
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    backgroundColor: c.brand,
+  },
+  arch: {
+    width: space[48] + space[16],
+    height: space[48] + space[32],
+    borderTopLeftRadius: radius.pill,
+    borderTopRightRadius: radius.pill,
+    borderBottomLeftRadius: space[8],
+    borderBottomRightRadius: space[8],
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: space[12],
+  },
+  archLetter: {
+    ...type.heading,
+    color: c.ink,
+  },
+  heroText: {
+    flex: 1,
+    gap: space[4],
+    paddingBottom: space[8],
+  },
+  heroTitle: {
+    ...type.heading,
+    color: c.onBrand,
+  },
+  heroBody: {
+    ...type.caption,
+    color: c.onBrand,
+  },
   section: {
     gap: space[8],
   },
