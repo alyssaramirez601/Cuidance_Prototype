@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { DisclosureLabel } from '@/components/DisclosureLabel';
 import { letterSpacing, radius, space, type } from '@/constants/tokens';

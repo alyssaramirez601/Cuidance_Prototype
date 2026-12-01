@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { SearchBar } from '@/components/SearchBar';
 import { ArtTile } from '@/components/ArtTile';
@@ -196,30 +197,43 @@ function ProductsTab({ userId }: { userId: string }) {
       </>
     );
   }
+  // Dec 1 audit: the same product card as Explore, so a product looks the same wherever it's saved.
+  // Partner products keep their labeled row, since they aren't in the product library
+  const library = saved.filter((entry) => !entry.partner && entry.product);
+  const partners = saved.filter((entry) => entry.partner);
   return (
     <>
       {intro}
-      <View style={styles.list}>
-      {saved.map(({ item, product, partner }) =>
-        partner ? (
-          <ListRow
-            key={item.productId}
-            label={partner.name}
-            detail={`${partner.brand} · ${savedCopy.partnerTag}`}
-            leading={<ArtTile art={partner.image} />}
-            onPress={() => router.push({ pathname: '/shop/product/[id]', params: { id: partner.id } })}
-          />
-        ) : product ? (
-          <ListRow
-            key={product.id}
-            label={product.name}
-            detail={item.owned ? `${product.brand} · ${savedCopy.ownedTag}` : product.brand}
-            leading={<ProductThumb product={product} />}
-            onPress={() => router.push(`/explore/product/${product.id}`)}
-          />
-        ) : null,
-      )}
-      </View>
+      {library.length ? (
+        <View style={styles.productGrid}>
+          {library.map(({ item, product }) =>
+            product ? (
+              <View key={product.id} style={styles.productCell}>
+                <ProductTile
+                  product={product}
+                  info={item.owned ? savedCopy.ownedTag : undefined}
+                  onPress={() => router.push(`/explore/product/${product.id}`)}
+                />
+              </View>
+            ) : null,
+          )}
+        </View>
+      ) : null}
+      {partners.length ? (
+        <View style={styles.list}>
+          {partners.map(({ item, partner }) =>
+            partner ? (
+              <ListRow
+                key={item.productId}
+                label={partner.name}
+                detail={`${partner.brand} · ${savedCopy.partnerTag}`}
+                leading={<ArtTile art={partner.image} />}
+                onPress={() => router.push({ pathname: '/shop/product/[id]', params: { id: partner.id } })}
+              />
+            ) : null,
+          )}
+        </View>
+      ) : null}
     </>
   );
 }
@@ -512,6 +526,16 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     borderWidth: stroke.strong,
     borderStyle: 'dashed',
     borderColor: c.accent,
+  },
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -space[8],
+    rowGap: space[16],
+  },
+  productCell: {
+    width: '50%',
+    paddingHorizontal: space[8],
   },
   list: {
     gap: space[12],

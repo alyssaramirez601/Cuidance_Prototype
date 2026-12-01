@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { layout, radius, skinDepth, space, stroke, type } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';

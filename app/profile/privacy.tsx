@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Button } from '@/components/Button';
 import { Image } from 'expo-image';
@@ -61,6 +62,7 @@ function PrivacyContent({ userId }: { userId: string }) {
             icon={(['quiz', 'partners', 'bell'] as const)[index] ?? 'shield'}
             tint={[g.green, g.clay, g.waveBlue][index % 3]}
             title={label}
+            detail={privacyCopy.details[index]}
             value={Boolean(values[index])}
             onChange={() => toggle(index)}
           />

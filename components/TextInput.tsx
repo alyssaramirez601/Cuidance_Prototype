@@ -1,12 +1,6 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput as NativeTextInput,
-  View,
-  type TextInputProps as NativeProps,
-} from 'react-native';
+import { Pressable, StyleSheet, TextInput as NativeTextInput, View, type TextInputProps as NativeProps } from 'react-native';
+import { BODY_MAX_SCALE, Text } from '@/components/Text';
 
 import { Icon } from '@/components/Icon';
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -58,6 +52,7 @@ export function TextInput({
         ]}
       >
         <NativeTextInput
+          maxFontSizeMultiplier={BODY_MAX_SCALE}
           {...inputProps}
           editable={!isDisabled && !readOnly}
           style={[styles.input, { color: isDisabled ? c.disabledInk : readOnly ? c.inkMuted : c.ink }]}

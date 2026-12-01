@@ -100,6 +100,12 @@ export const privacyCopy = {
   title: 'Privacy & trust',
   intro: 'Your quiz answers shape your guidance only. We do not sell your data, and partner brands never see your attributes.',
   toggles: ['Use my answers to personalize guidance', 'Show Partner Highlights on Home', 'Email guidance updates'],
+  // Dec 1: one line under each switch saying what it does, so none of them overpromise
+  details: [
+    'Turn off to hide May fit tags and For you picks',
+    'Turn off to hide partner content on Home',
+    'Coming soon. Cuidance doesn’t send emails yet.',
+  ],
   trustTitle: 'Trust & disclosure',
   privacyPolicy: 'Privacy policy',
   review: 'Save privacy settings',
@@ -113,7 +119,7 @@ export const notificationsCopy = {
     { title: 'Guidance updates', detail: 'New notes on your saved results' },
     { title: 'Saved item reminders', detail: 'Reminders to revisit saved items' },
     { title: 'Partner Highlights', detail: 'Partner and commercial updates' },
-    { title: 'Email guidance updates', detail: 'Guidance updates sent by email' },
+    { title: 'Email guidance updates', detail: 'Coming soon. Cuidance doesn’t send emails yet.' },
   ],
   note: 'Controls app and email notification preferences only.',
   save: 'Save notification settings',
@@ -131,6 +137,13 @@ export const accountCopy = {
   actionsTitle: 'Account actions',
   deleteAccount: 'Delete account',
   deleteDetail: 'Removes your account and saved guidance',
+  // Dec 1: the confirmation before deleting. It can't be undone, so it says exactly what goes
+  deleteTitle: 'Delete your account?',
+  deleteBody:
+    'This removes your account, quiz answers, saved results, saved and owned products, boards and products you added. It can’t be undone.',
+  deleteConfirm: 'Delete my account',
+  deleting: 'Deleting',
+  deleteCancel: 'Keep my account',
   save: 'Save account changes',
   saved: 'Account changes saved',
   // New: the prototype has no error states

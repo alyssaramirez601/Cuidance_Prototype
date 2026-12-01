@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -14,6 +15,7 @@ import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { departments, findCategory, findDepartment } from '@/data/categories';
 import { productsCopy } from '@/data/exploreCopy';
 import { useAuth } from '@/hooks/useAuth';
+import { usePrivacyChoices } from '@/hooks/usePrivacyChoices';
 import { useProfileData } from '@/hooks/useProfileData';
 import { productsFor } from '@/lib/explore';
 import { pickedAreas } from '@/lib/quizFlow';
@@ -40,7 +42,9 @@ function ProductsContent({ userId }: { userId: string }) {
   const department = findDepartment(params.department);
   const category = findCategory(params.department, params.category);
 
-  const answers = state.status === 'ready' ? state.data.answers : {};
+  const { personalize } = usePrivacyChoices(userId);
+  // Personalization off: no May fit badges, and Best fit falls back to the curated order
+  const answers = state.status === 'ready' && personalize ? state.data.answers : {};
   const areas = pickedAreas(answers);
   const list = forYou
     ? productsFor({ areas })

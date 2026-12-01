@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon } from '@/components/Icon';
 import { layout, letterSpacing, sizes, space, stroke, type } from '@/constants/tokens';

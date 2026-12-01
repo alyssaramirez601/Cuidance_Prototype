@@ -1,6 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { Button } from '@/components/Button';

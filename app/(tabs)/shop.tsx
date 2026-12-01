@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SMALL_SHAPE_MAX_SCALE, Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { DisclosureLabel } from '@/components/DisclosureLabel';
@@ -76,7 +77,7 @@ export default function PartnersScreen() {
               <View style={[styles.circle, { backgroundColor: g[f.tint], boxShadow: g.shadowLift }, on && styles.circleOn]}>
                 <Icon name={f.icon} size={sizes.icon.large} color={c.ink} />
               </View>
-              <Text style={[styles.filterLabel, on && styles.filterLabelOn]}>{shopCopy.filters[f.key]}</Text>
+              <Text style={[styles.filterLabel, on && styles.filterLabelOn]} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>{shopCopy.filters[f.key]}</Text>
             </Pressable>
           );
         })}

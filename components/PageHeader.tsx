@@ -1,6 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
 import type { Href } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { NavHeader } from '@/components/NavHeader';
 import { space, type } from '@/constants/tokens';

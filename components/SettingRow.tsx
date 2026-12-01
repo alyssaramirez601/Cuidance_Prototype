@@ -1,4 +1,5 @@
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { colors, layout, radius, sizes, space, type } from '@/constants/tokens';

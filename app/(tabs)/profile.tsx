@@ -1,7 +1,8 @@
 import { Image, type ImageSource } from 'expo-image';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Button } from '@/components/Button';

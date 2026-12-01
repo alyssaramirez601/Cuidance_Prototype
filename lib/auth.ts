@@ -113,6 +113,17 @@ export async function signOut(): Promise<AuthResult> {
   return { ok: true };
 }
 
+// Delete account (Dec 1): the database removes the person and everything they saved, then the
+// phone forgets the session. Signing out can't fail the delete, so its error is ignored
+export async function deleteAccount(): Promise<AuthResult> {
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) {
+    return { ok: false, message: 'We couldn’t delete your account. Check your connection and try again.' };
+  }
+  await supabase.auth.signOut();
+  return { ok: true };
+}
+
 // First name for greetings like "Welcome, Maya". Email sign-ups store display_name;
 // Google sign-ins send full_name or name. Returns an empty string if there is none
 export function firstNameFrom(metadata: Record<string, unknown> | undefined): string {

@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Appear } from '@/components/Appear';
@@ -36,11 +37,11 @@ import { careArt, featureArt, headerArt, homeArtRatio, homeCareDepartments, part
 import { adminHighlights } from '@/data/adminContent';
 import { partnerProducts } from '@/data/partnerContent';
 import { useAuth } from '@/hooks/useAuth';
+import { usePrivacyChoices } from '@/hooks/usePrivacyChoices';
 import { firstNameFrom } from '@/lib/auth';
 import { articleArt, productsFor } from '@/lib/explore';
 import { homeDataFrom, homeState, type HomeData } from '@/lib/homeState';
 import { mayFit, sortProducts } from '@/lib/fit';
-import { loadSettings } from '@/lib/profile';
 import { loadAllAnswers } from '@/lib/quizAnswers';
 import { pickedAreas } from '@/lib/quizFlow';
 import { listSavedResults } from '@/lib/savedResults';
@@ -49,8 +50,6 @@ type State = { status: 'loading' } | { status: 'error'; message: string } | { st
 
 // Home shows the first three guides; "See all" opens every one in Education (Alyssa, Nov 25)
 const GUIDES_ON_HOME = 3;
-// Index of "Show Partner Highlights on Home" in privacyCopy.toggles
-const PARTNERS_ON_HOME = 1;
 // Text size where the four care tiles become a two-by-two grid
 const CARE_GRID_AT_FONT_SCALE = 1.3;
 
@@ -77,16 +76,11 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
   const router = useRouter();
   const { scheme } = useTheme();
   const [state, setState] = useState<State>({ status: 'loading' });
-  // Privacy & trust › "Show Partner Highlights on Home" (second toggle). On until someone turns it off
-  const [showPartners, setShowPartners] = useState(true);
+  // Privacy & trust choices: partner content on Home, and whether answers personalize what's shown
+  const { partnersOnHome: showPartners, personalize } = usePrivacyChoices(userId);
 
   const load = useCallback(async () => {
-    const [answers, saved, privacy] = await Promise.all([
-      loadAllAnswers(userId),
-      listSavedResults(userId),
-      loadSettings('privacy', userId),
-    ]);
-    setShowPartners(privacy[PARTNERS_ON_HOME] !== false);
+    const [answers, saved] = await Promise.all([loadAllAnswers(userId), listSavedResults(userId)]);
     if (!answers.ok || !saved.ok) {
       setState({ status: 'error', message: homeCopy.loadError });
       return;
@@ -152,9 +146,11 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
       <Appear order={4} style={styles.section}>
         <PickUp data={data} />
       </Appear>
-      <Appear order={5} style={styles.section}>
-        <ForYou data={data} />
-      </Appear>
+      {personalize ? (
+        <Appear order={5} style={styles.section}>
+          <ForYou data={data} />
+        </Appear>
+      ) : null}
       <Appear order={6} style={styles.section}>
         <SectionHeader title={homeCopy.guidesTitle} actionLabel={homeCopy.seeAll} onAction={() => router.push('/explore/education')} />
         <View>

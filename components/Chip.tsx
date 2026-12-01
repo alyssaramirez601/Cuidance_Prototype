@@ -1,4 +1,5 @@
-import { Animated, Pressable, StyleSheet, Text } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon } from '@/components/Icon';
 import { radius, sizes, space, stroke, type } from '@/constants/tokens';

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { fontFamily, layout, space, type } from '@/constants/tokens';
 import { useNativeDriver, useReducedMotion } from '@/hooks/useMotion';

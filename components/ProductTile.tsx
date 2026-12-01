@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { SMALL_SHAPE_MAX_SCALE, Text } from '@/components/Text';
 
 import { Icon } from '@/components/Icon';
 import { letterSpacing, radius, sizes, space, type } from '@/constants/tokens';
@@ -52,7 +53,7 @@ export function ProductTile({ product, onPress, fits = false, info, width }: Pro
           {fits ? (
             <View style={styles.fit}>
               <Icon name="check" size={sizes.icon.small} color={c.onBrand} />
-              <Text style={styles.fitText}>May fit you</Text>
+              <Text style={styles.fitText} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>May fit you</Text>
             </View>
           ) : null}
           <Text style={styles.brand} numberOfLines={1}>
