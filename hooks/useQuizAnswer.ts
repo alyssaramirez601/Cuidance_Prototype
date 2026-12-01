@@ -5,7 +5,7 @@ import { loadAnswer, saveAnswer } from '@/lib/quizAnswers';
 
 export type AnswerStatus = 'loading' | 'idle' | 'saving' | 'saved' | 'error';
 
-function nextSelection(
+export function nextSelection(
   current: string[],
   optionId: string,
   selectionMode: QuizQuestion['selectionMode'],

@@ -59,6 +59,7 @@ Not in the database on purpose: the quiz wording, answer cards, mixing rules, re
 Signed out
 ├── /                      Welcome
 ├── /create-account
+├── /preview               Guest preview: the 4 Getting started questions, nothing saved (signed out only)
 └── /sign-in
 
 Signed in
