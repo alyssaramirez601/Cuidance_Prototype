@@ -33,7 +33,8 @@ export default function SavedResultScreen() {
   const { session } = useAuth();
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading' });
-  const backToSaved = useCallback(() => router.navigate('/saved'), [router]);
+  // Back to the page it was opened from (Saved, Guidance history…), or Saved after a direct link
+  const backToSaved = useCallback(() => (router.canGoBack() ? router.back() : router.navigate('/saved')), [router]);
 
   const load = useCallback(() => getSavedResult(id).then(stateFrom), [id]);
 

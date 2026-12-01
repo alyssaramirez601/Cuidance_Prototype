@@ -4,17 +4,16 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 
-import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { Appear } from '@/components/Appear';
 import { Screen } from '@/components/Screen';
+import { TabTitleBar } from '@/components/TabTitleBar';
 import { SectionHeader } from '@/components/SectionHeader';
-import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
-import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
+import { layout, radius, space, stroke, type } from '@/constants/tokens';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileData, type ProfileData } from '@/hooks/useProfileData';
@@ -39,10 +38,8 @@ export default function ProfileScreen() {
 
 function ProfileContent({ userId, email, fallbackName }: { userId: string; email: string; fallbackName: string }) {
   const styles = useStyles();
-  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { state, retry } = useProfileData(userId);
-  const c = useColors();
   const { g } = useTheme();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -93,14 +90,7 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
 
   return (
     <Screen>
-      <View style={styles.topBar}>
-        <Text style={styles.topTitle} accessibilityRole="header">
-          {profileCopy.title}
-        </Text>
-        <Pressable onPress={openNotifications} accessibilityRole="button" accessibilityLabel={profileCopy.grid.notifications} style={styles.topIcon}>
-          <Icon name="bell" size={sizes.icon.large} color={c.brand} />
-        </Pressable>
-      </View>
+      <TabTitleBar title={profileCopy.title} />
 
       <Appear style={styles.hello}>
         <Text style={styles.helloText}>{profileCopy.hello(firstNameOnly(name))}</Text>
@@ -186,24 +176,6 @@ function firstNameOnly(name: string): string {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -space[16],
-  },
-  topTitle: {
-    ...type.label,
-    color: c.ink,
-  },
-  topIcon: {
-    position: 'absolute',
-    right: -space[12],
-    width: layout.minTouchTarget,
-    height: layout.minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   hello: {
     alignItems: 'center',
     gap: space[4],

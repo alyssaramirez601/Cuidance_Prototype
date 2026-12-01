@@ -15,6 +15,7 @@ import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { Toast } from '@/components/Toast';
 import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { useLeaveQuiz } from '@/hooks/usePreviousPage';
 import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { areaLabels, emptyResult, savedCopy, evidenceIntro, evidenceKey, resultLabels, sectionTitles } from '@/data/appCopy';
 import { labelGuide } from '@/data/labelGuide';
@@ -102,6 +103,8 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
   const c = useColors();
   const { g } = useTheme();
   const router = useRouter();
+  // Closing goes back to where the result was opened from (Profile, Home…), skipping quiz pages
+  const leaveQuiz = useLeaveQuiz();
   const [activeArea, setActiveArea] = useState<CareArea>(result.areas[0]);
   const [sheet, setSheet] = useState<SheetContent | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -169,7 +172,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
     <Screen>
       <View style={styles.topBar}>
         <Pressable
-          onPress={savedMode ? savedMode.onBack : () => router.replace('/home')}
+          onPress={savedMode ? savedMode.onBack : leaveQuiz}
           accessibilityRole="button"
           accessibilityLabel={savedMode ? savedCopy.backToSaved : resultLabels.close}
           style={styles.closeButton}

@@ -64,7 +64,6 @@ export default function DepartmentScreen() {
       <NavHeader
         backLabel="Explore"
         backTo="/explore"
-        title={department.label}
         actions={[{ icon: 'search', label: 'Search', onPress: () => router.push('/search') }]}
       />
 

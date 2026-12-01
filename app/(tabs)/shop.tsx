@@ -11,6 +11,7 @@ import { Note } from '@/components/Note';
 import { PartnerOfferCard } from '@/components/PartnerOfferCard';
 import { PartnerTile } from '@/components/PartnerTile';
 import { Screen } from '@/components/Screen';
+import { TabTitleBar } from '@/components/TabTitleBar';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Toast } from '@/components/Toast';
 import { fontFamily, layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -48,17 +49,7 @@ export default function PartnersScreen() {
 
   return (
     <Screen>
-      <View style={styles.titleRow}>
-        <Text style={styles.title} accessibilityRole="header">
-          {shopCopy.title}
-        </Text>
-        <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" style={styles.iconButton}>
-          <Icon name="search" size={sizes.icon.large} color={c.brand} />
-        </Pressable>
-        <Pressable onPress={() => router.navigate('/saved')} accessibilityRole="button" accessibilityLabel="Saved" style={styles.iconButton}>
-          <Icon name="heart" size={sizes.icon.large} color={c.brand} />
-        </Pressable>
-      </View>
+      <TabTitleBar title={shopCopy.title} />
       <Text style={styles.notice}>{shopCopy.notice}</Text>
       <Text style={styles.sample}>{shopCopy.sampleNote}</Text>
 
@@ -179,21 +170,6 @@ export default function PartnersScreen() {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  title: {
-    flex: 1,
-    ...type.display,
-    color: c.brand,
-  },
-  iconButton: {
-    width: layout.minTouchTarget,
-    height: layout.minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   notice: {
     ...type.body,
     color: c.ink,

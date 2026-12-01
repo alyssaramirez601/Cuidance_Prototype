@@ -4,12 +4,14 @@ import { Text } from '@/components/Text';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { layout, sizes, space, stroke, type } from '@/constants/tokens';
+import { usePreviousPage } from '@/hooks/usePreviousPage';
 import { makeStyles, useColors } from '@/hooks/useTheme';
 
 type Action = { icon: IconName; label: string; onPress: () => void };
 
 type NavHeaderProps = {
-  // Where Back goes and what it says, like "Explore"
+  // What Back says and where it goes when there's no history (a link opened straight to the page).
+  // With history, Back returns to the page before and says its name
   backLabel?: string;
   backTo?: Href;
   title?: string;
@@ -18,14 +20,17 @@ type NavHeaderProps = {
 
 // The Ulta-style top bar for pages under a tab (Dec 1 blend): Back with the page you came from,
 // a centered title, and up to two icon buttons
-export function NavHeader({ backLabel = 'Back', backTo, title, actions = [] }: NavHeaderProps) {
+export function NavHeader({ backLabel: fallbackLabel = 'Back', backTo, title, actions = [] }: NavHeaderProps) {
   const styles = useStyles();
   const c = useColors();
   const router = useRouter();
+  const previous = usePreviousPage();
+  const backLabel = previous?.label ?? fallbackLabel;
+  const spoken = previous?.fullLabel ?? fallbackLabel;
   const goBack = () => (router.canGoBack() ? router.back() : backTo ? router.navigate(backTo) : router.navigate('/home'));
   return (
     <View style={styles.bar}>
-      <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={`Back to ${backLabel}`} style={styles.back}>
+      <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={spoken === 'Back' ? 'Back' : `Back to ${spoken}`} style={styles.back}>
         <Icon name="back" size={sizes.icon.large} color={c.brand} />
         <Text style={styles.backText} numberOfLines={1}>
           {backLabel}
