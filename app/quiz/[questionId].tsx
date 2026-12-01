@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/Text';
 
@@ -16,6 +16,7 @@ import { quizQuestions } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/quiz';
 import { useAuth } from '@/hooks/useAuth';
 import { useGoBack } from '@/hooks/useGoBack';
+import { useLeaveQuiz } from '@/hooks/usePreviousPage';
 import { useQuizAnswer } from '@/hooks/useQuizAnswer';
 import { useQuizNext } from '@/hooks/useQuizNext';
 
@@ -62,7 +63,8 @@ type QuestionContentProps = {
 function QuestionContent({ userId, question }: QuestionContentProps) {
   const styles = useStyles();
   const c = useColors();
-  const router = useRouter();
+  // Save and exit returns to wherever the quiz was started from (Dec 1)
+  const leaveQuiz = useLeaveQuiz();
   const goBack = useGoBack();
   const { height: windowHeight } = useWindowDimensions();
   const showFooterArt = windowHeight >= FOOTER_ART_MIN_WINDOW;
@@ -115,7 +117,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
     <Screen compact footer={footer} footerDivider={false}>
       <View style={styles.topBar}>
         <Pressable
-          onPress={() => router.replace('/home')}
+          onPress={leaveQuiz}
           accessibilityRole="button"
           accessibilityLabel="Save and exit"
           style={styles.saveExit}

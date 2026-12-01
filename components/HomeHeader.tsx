@@ -4,7 +4,7 @@ import { Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { Icon, type IconName } from '@/components/Icon';
-import { letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
 import { usePressBounce } from '@/hooks/useMotion';
 import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { homeArtRatio } from '@/data/homeArt';
@@ -81,7 +81,7 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
         accessibilityLabel={label}
         style={(state) => [styles.round, isFocused(state) && styles.focused]}
       >
-        <Icon name={icon} size={sizes.icon.large} color={c.ink} />
+        <Icon name={icon} size={sizes.icon.large} color={c.brand} />
       </Pressable>
     </Animated.View>
   );
@@ -106,15 +106,13 @@ const useStyles = makeStyles((c, g) =>
       flexDirection: 'row',
       gap: space[8],
     },
+    // A plain bell like the other tabs' top bars (Dec 1: all five match)
     round: {
-      width: space[48],
-      height: space[48],
+      width: layout.minTouchTarget,
+      height: layout.minTouchTarget,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: radius.pill,
-      borderWidth: stroke.default,
-      borderColor: c.border,
-      backgroundColor: c.surface,
     },
     focused: {
       outlineColor: c.accent,

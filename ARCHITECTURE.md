@@ -123,3 +123,9 @@ Dec 1 polish: saving a result checks `saved_results` for the same result name an
 - **Explore:** products, categories, ingredient notes and articles are local data in `data/` for the beta (`products.ts`, `categories.ts`, `ingredientNotes.ts`, `education.ts`). Products show illustrations until photo permission is sorted out. Other stores get search links, not confirmed stock. Scan looks barcodes up in Open Beauty Facts (`lib/barcode.ts`); new dependency `expo-camera` needs Esme's OK.
 - **Profile:** delete account needs a server step (it's a turned-off button for now). Email is read-only. Privacy and notification choices are saved on the phone only and don't change anything yet.
 - **Guest preview:** promised in the feature list, not built yet.
+
+## Navigation (Dec 1)
+
+- Saved, Partners and Profile share `components/TabTitleBar.tsx` (title, Search, bell). Home and Explore keep the logo and a plain bell.
+- Back returns to the page you came from and says its name (`hooks/usePreviousPage.ts`, used by `NavHeader`). Names over 10 letters show as "Back"; screen readers still hear the full name. With no history (a link opened straight to a page), Back uses the page's `backTo`.
+- Leaving the quiz (Save and exit, or closing a result) skips the question pages and returns to wherever the quiz was started (`useLeaveQuiz`).
