@@ -24,7 +24,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { SwipeRow } from '@/components/SwipeRow';
-import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
 import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { homeCopy, partnerPlaceholders } from '@/data/appCopy';
 import { departments } from '@/data/categories';
@@ -98,6 +98,8 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
       />
       <SearchBar showIcons={false} />
       <Shortcuts />
+      <CategoryChips />
+      <PromoCarousel />
     </>
   );
 
@@ -161,6 +163,81 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
 }
 
 // Ulta's round shortcut buttons under the greeting (Dec 1 blend)
+// Dec 1 blend: Ulta's category chips under the search bar, one per department
+function CategoryChips() {
+  const styles = useStyles();
+  const router = useRouter();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleedRow} contentContainerStyle={styles.chipRow}>
+      {departments.map((department) => (
+        <Chip
+          key={department.id}
+          label={department.label}
+          onPress={() => router.push({ pathname: '/explore/department/[id]', params: { id: department.id } })}
+        />
+      ))}
+    </ScrollView>
+  );
+}
+
+// Dec 1 blend: Sephora's swipeable promo card, pointed at learning instead of sales.
+// The workshop card keeps its Partner label so it never reads as guidance
+function PromoCarousel() {
+  const styles = useStyles();
+  const c = useColors();
+  const { g, scheme } = useTheme();
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const [page, setPage] = useState(0);
+  const cardWidth = width - layout.screenEdge * 2;
+  const cards = [
+    { key: 'workshops', eyebrow: homeCopy.promo.partnerTag, title: homeCopy.promo.workshops, button: homeCopy.promo.workshopsButton, tint: c.partnerSurface, art: partnerArt?.[scheme], go: () => router.navigate('/shop') },
+    { key: 'ingredients', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.ingredients, button: homeCopy.promo.ingredientsButton, tint: c.successSurface, art: careArt.skin?.[scheme], go: () => router.push('/explore/ingredients') },
+    { key: 'shades', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.shades, button: homeCopy.promo.shadesButton, tint: c.surfaceWarm, art: careArt.makeup?.[scheme], go: () => router.push('/explore/article/shades-every-tone') },
+  ];
+  return (
+    <View style={styles.promoWrap}>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        decelerationRate="fast"
+        snapToInterval={cardWidth + space[12]}
+        showsHorizontalScrollIndicator={false}
+        style={styles.bleedRow}
+        contentContainerStyle={styles.promoRow}
+        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + space[12])))}
+        onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + space[12])))}
+        scrollEventThrottle={64}
+      >
+        {cards.map((card) => (
+          <Pressable
+            key={card.key}
+            onPress={card.go}
+            accessibilityRole="button"
+            accessibilityLabel={`${card.eyebrow}. ${card.title}`}
+            style={[styles.promoCard, { width: cardWidth, backgroundColor: card.tint, boxShadow: g.shadowLift }]}
+          >
+            <View style={styles.promoText}>
+              <Text style={[styles.promoEyebrow, card.key === 'workshops' && styles.promoPartner]}>{card.eyebrow}</Text>
+              <Text style={styles.promoTitle}>{card.title}</Text>
+              <View style={styles.promoButton}>
+                <Text style={styles.promoButtonText}>{card.button}</Text>
+                <Icon name="arrow" size={sizes.icon.small} color={c.onBrand} />
+              </View>
+            </View>
+            {card.art ? <Image source={card.art} style={styles.promoArt} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {cards.map((card, i) => (
+          <View key={card.key} style={[styles.dot, i === page && styles.dotOn]} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function Shortcuts() {
   const styles = useStyles();
   const c = useColors();
@@ -428,6 +505,78 @@ function HomeSkeleton() {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  chipRow: {
+    gap: space[8],
+    paddingHorizontal: layout.screenEdge,
+  },
+  promoWrap: {
+    gap: space[12],
+  },
+  promoRow: {
+    gap: space[12],
+    paddingHorizontal: layout.screenEdge,
+    paddingVertical: space[4],
+  },
+  promoCard: {
+    flexDirection: 'row',
+    minHeight: space[48] * 3 + space[16],
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    overflow: 'hidden',
+  },
+  promoText: {
+    flex: 3,
+    gap: space[8],
+    padding: space[16],
+    justifyContent: 'center',
+  },
+  promoEyebrow: {
+    ...type.caption,
+    fontWeight: '700',
+    letterSpacing: letterSpacing.eyebrow,
+    textTransform: 'uppercase',
+    color: c.highlight,
+  },
+  promoPartner: {
+    color: c.partner,
+  },
+  promoTitle: {
+    ...type.title,
+    fontFamily: type.heading.fontFamily,
+    color: c.ink,
+  },
+  promoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space[8],
+    minHeight: layout.minTouchTarget,
+    paddingHorizontal: space[16],
+    borderRadius: radius.pill,
+    backgroundColor: c.brand,
+  },
+  promoButtonText: {
+    ...type.label,
+    color: c.onBrand,
+  },
+  promoArt: {
+    flex: 2,
+  },
+  dots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: space[8],
+  },
+  dot: {
+    width: space[8],
+    height: space[8],
+    borderRadius: radius.pill,
+    backgroundColor: c.border,
+  },
+  dotOn: {
+    width: space[24],
+    backgroundColor: c.brand,
+  },
   shortcuts: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

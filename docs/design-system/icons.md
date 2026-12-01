@@ -21,3 +21,4 @@ Exported from the Week 8 Figma icon set. All icons: 24x24 viewBox, `fill="none"`
 | bell | `M6 16.5V11C6 7.69 8.69 5 12 5C15.31 5 18 7.69 18 11V16.5L19.5 18H4.5L6 16.5Z` <br> `M10 20.5C10.4 21.1 11.2 21.5 12 21.5C12.8 21.5 13.6 21.1 14 20.5` <br> `M12 3V5` |
 
 Added Dec 1 for the Sephora and Ulta blend (paths in `components/Icon.tsx`): heart, heartFilled, chevron, sliders, clock, partners, play, flask, book, list, swatch, sun, drop, shield, quiz. 24 px grid, 1.75 stroke, round caps, like the rest.
+- `plus` (Dec 1): New board tile on Saved.

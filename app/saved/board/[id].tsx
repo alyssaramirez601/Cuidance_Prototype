@@ -11,7 +11,7 @@ import { Screen } from '@/components/Screen';
 import { TextInput } from '@/components/TextInput';
 import { Toast } from '@/components/Toast';
 import { layout, radius, space, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { savedCopy } from '@/data/appCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
@@ -28,6 +28,7 @@ export default function BoardScreen() {
 // One board, Pinterest style: pins in two columns, newest first
 function BoardContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { g } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, retry, reload } = useBoards(userId);
@@ -84,6 +85,19 @@ function BoardContent({ userId }: { userId: string }) {
   return (
     <Screen>
       <PageHeader title={board.name} intro={savedCopy.pinCount(board.pins.length)} backTo="/saved" />
+      {/* Dec 1 blend: a cover block made from the first pins, like a Sephora list header */}
+      <View style={[styles.coverBlock, { boxShadow: g.shadowPaper }]}>
+        <View style={[styles.coverCell, styles.coverLead]}>
+          {pins[0] ? <Image source={pins[0].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+        </View>
+        <View style={styles.coverSide}>
+          {[1, 2].map((n) => (
+            <View key={n} style={styles.coverCell}>
+              {pins[n] ? <Image source={pins[n].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+            </View>
+          ))}
+        </View>
+      </View>
       {error ? <Toast type="error" message={error} /> : null}
       <BoardNote boardId={board.id} initial={board.note} onSaved={reload} />
 
@@ -94,7 +108,7 @@ function BoardContent({ userId }: { userId: string }) {
           {columns.map((column, ci) => (
             <View key={ci} style={styles.column}>
               {column.map(({ pin, view }) => (
-                <View key={pin.id} style={styles.pin}>
+                <View key={pin.id} style={[styles.pin, { boxShadow: g.shadowLift }]}>
                   <Pressable
                     onPress={() => router.push(view.href as Href)}
                     accessibilityRole="button"
@@ -144,12 +158,42 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flex: 1,
     gap: space[16],
   },
+  coverBlock: {
+    flexDirection: 'row',
+    gap: space[4],
+    height: space[48] * 3,
+    padding: space[4],
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    overflow: 'hidden',
+    backgroundColor: c.surfaceWarm,
+  },
+  coverSide: {
+    flex: 1,
+    gap: space[4],
+  },
+  coverCell: {
+    flex: 1,
+    overflow: 'hidden',
+    borderRadius: radius.small,
+    backgroundColor: c.background,
+  },
+  coverLead: {
+    flex: 2,
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
   pin: {
     gap: space[4],
+    padding: space[8],
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
   },
   pinImage: {
     width: '100%',
-    borderRadius: radius.medium,
+    borderRadius: radius.small,
     marginBottom: space[4],
     backgroundColor: c.surfaceWarm,
   },

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SearchBar } from '@/components/SearchBar';
 import { ArtTile } from '@/components/ArtTile';
@@ -12,6 +12,7 @@ import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { ProductThumb } from '@/components/ProductThumb';
+import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { Tabs } from '@/components/Tabs';
@@ -27,6 +28,7 @@ import { useUserProducts } from '@/hooks/useUserProducts';
 import { createBoard } from '@/lib/boards';
 import { findProduct, pinView } from '@/lib/explore';
 import { savedDateLabel, type SavedResult } from '@/lib/savedResults';
+import { resultArtFor } from '@/lib/resultArt';
 import { partnerFromRef } from '@/lib/shop';
 import type { Reflection } from '@/lib/userProducts';
 
@@ -52,7 +54,7 @@ export default function SavedScreen() {
       <View style={styles.tabs}>
         <Tabs tabs={savedCopy.tabs} activeKey={tab} onChange={(key) => setTab(key as SavedTab)} />
       </View>
-      {tab === 'guidance' ? <GuidanceTab userId={session.user.id} /> : null}
+      {tab === 'guidance' ? <GuidanceTab userId={session.user.id} onBoards={() => setTab('boards')} /> : null}
       {tab === 'products' ? <ProductsTab userId={session.user.id} /> : null}
       {tab === 'owned' ? <OwnedTab userId={session.user.id} /> : null}
       {tab === 'boards' ? <BoardsTab userId={session.user.id} /> : null}
@@ -60,7 +62,7 @@ export default function SavedScreen() {
   );
 }
 
-function GuidanceTab({ userId }: { userId: string }) {
+function GuidanceTab({ userId, onBoards }: { userId: string; onBoards: () => void }) {
   const styles = useStyles();
   const router = useRouter();
   const { state, retry } = useSavedResults(userId);
@@ -78,11 +80,15 @@ function GuidanceTab({ userId }: { userId: string }) {
   }
   if (state.results.length === 0) {
     return (
-      <EmptyState
-        title={savedCopy.emptyTitle}
-        body={savedCopy.emptyBody}
-        action={{ label: savedCopy.emptyButton, onPress: () => router.push('/quiz/q1_areas') }}
-      />
+      <>
+        <EmptyState
+          title={savedCopy.emptyTitle}
+          body={savedCopy.emptyBody}
+          action={{ label: savedCopy.emptyButton, onPress: () => router.push('/quiz/q1_areas') }}
+        />
+        <BoardsRow userId={userId} onBoards={onBoards} />
+        <RecentProducts userId={userId} />
+      </>
     );
   }
   return (
@@ -95,7 +101,81 @@ function GuidanceTab({ userId }: { userId: string }) {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => <SavedResultCard result={item} onPress={() => router.push(`/saved/${item.id}`)} />}
       />
+      <BoardsRow userId={userId} onBoards={onBoards} />
+      <RecentProducts userId={userId} />
     </>
+  );
+}
+
+// Dec 1 blend (Sephora's "Lists"): a row of boards with New board first, under the saved guidance
+function BoardsRow({ userId, onBoards }: { userId: string; onBoards: () => void }) {
+  const styles = useStyles();
+  const c = useColors();
+  const router = useRouter();
+  const { state } = useBoards(userId);
+  if (state.status !== 'ready') return null;
+  return (
+    <View style={styles.rowBlock}>
+      <View style={styles.rowHead}>
+        <Text style={styles.rowTitle} accessibilityRole="header">
+          {savedCopy.boardsRowTitle}
+        </Text>
+        <Pressable onPress={onBoards} accessibilityRole="link" accessibilityLabel={savedCopy.seeAllBoards} style={styles.rowLink}>
+          <Text style={styles.rowLinkText}>{savedCopy.seeAll}</Text>
+        </Pressable>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rowScroll} contentContainerStyle={styles.rowContent}>
+        <Pressable onPress={onBoards} accessibilityRole="button" accessibilityLabel={savedCopy.newBoard} style={styles.boardMini}>
+          <View style={[styles.boardMiniCover, styles.newBoardCover]}>
+            <Icon name="plus" size={sizes.icon.large} color={c.accent} />
+          </View>
+          <Text style={styles.cardTitle}>{savedCopy.newBoard}</Text>
+        </Pressable>
+        {state.boards.map((board, i) => (
+          <Pressable
+            key={board.id}
+            onPress={() => router.push({ pathname: '/saved/board/[id]', params: { id: board.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${board.name}, ${savedCopy.pinCount(board.pins.length)}`}
+            style={styles.boardMini}
+          >
+            <View style={[styles.boardMiniCover, { backgroundColor: [c.surfaceWarm, c.successSurface, c.selectedSurface][i % 3] }]}>
+              <Icon name="saved" size={sizes.icon.large} color={c.ink} />
+            </View>
+            <Text style={styles.cardTitle} numberOfLines={1}>
+              {board.name}
+            </Text>
+            <Text style={styles.cardMeta}>{savedCopy.pinCount(board.pins.length)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+// Recently saved products, newest first, as the same tiles Explore uses
+function RecentProducts({ userId }: { userId: string }) {
+  const styles = useStyles();
+  const router = useRouter();
+  const { state } = useUserProducts(userId);
+  if (state.status !== 'ready') return null;
+  const products = state.items
+    .filter((i) => i.saved)
+    .map((i) => findProduct(i.productId))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .slice(0, 8);
+  if (products.length === 0) return null;
+  return (
+    <View style={styles.rowBlock}>
+      <Text style={styles.rowTitle} accessibilityRole="header">
+        {savedCopy.recentProductsTitle}
+      </Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rowScroll} contentContainerStyle={styles.rowContent}>
+        {products.map((product) => (
+          <ProductTile key={product.id} product={product} width={space[48] * 3} onPress={() => router.push(`/explore/product/${product.id}`)} />
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -318,9 +398,7 @@ function SavedResultCard({ result, onPress }: { result: SavedResult; onPress: ()
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open saved result: ${result.name}`}>
       {({ pressed }) => (
         <View style={[styles.card, pressed && styles.cardPressed]}>
-          <View style={styles.tile}>
-            <Icon name="saved" size={sizes.icon.large} color={c.ink} />
-          </View>
+          <Image source={resultArtFor(result.name)} style={styles.resultArt} contentFit="cover" accessible={false} />
           <View style={styles.cardText}>
             <Text style={styles.cardTitle}>{result.name}</Text>
             <Text style={styles.cardMeta}>{savedCopy.resultLine(savedDateLabel(result.savedAt))}</Text>
@@ -369,6 +447,57 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
   intro: {
     ...type.caption,
     color: c.ink,
+  },
+  resultArt: {
+    width: space[48] + space[24],
+    height: space[48] + space[24],
+    borderRadius: radius.small,
+  },
+  rowBlock: {
+    gap: space[12],
+    paddingTop: space[16],
+  },
+  rowHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  rowTitle: {
+    ...type.title,
+    fontFamily: type.heading.fontFamily,
+    color: c.ink,
+  },
+  rowLink: {
+    minHeight: layout.minTouchTarget,
+    justifyContent: 'center',
+  },
+  rowLinkText: {
+    ...type.label,
+    color: c.accent,
+  },
+  rowScroll: {
+    marginHorizontal: -layout.screenEdge,
+  },
+  rowContent: {
+    gap: space[12],
+    paddingHorizontal: layout.screenEdge,
+    paddingBottom: space[8],
+  },
+  boardMini: {
+    width: space[48] * 2 + space[24],
+    gap: space[4],
+  },
+  boardMiniCover: {
+    aspectRatio: 1,
+    borderRadius: radius.medium,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: space[4],
+  },
+  newBoardCover: {
+    borderWidth: stroke.strong,
+    borderStyle: 'dashed',
+    borderColor: c.accent,
   },
   list: {
     gap: space[12],

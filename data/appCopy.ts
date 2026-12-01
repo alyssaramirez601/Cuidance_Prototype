@@ -117,6 +117,16 @@ export const homeCopy = {
   // Dec 1 blend: Ulta's shortcut buttons and Sephora's "Need a little guidance?" row
   shortcuts: { result: 'Results', lists: 'Lists', scan: 'Scan' },
   needTitle: 'Need a little guidance?',
+  promo: {
+    partnerTag: 'Partner',
+    learnTag: 'Learn something new',
+    workshops: 'Workshops with our partners',
+    workshopsButton: 'See workshops',
+    ingredients: 'What does that ingredient do?',
+    ingredientsButton: 'Look it up',
+    shades: 'Finding shades for every skin tone',
+    shadesButton: 'Read the guide',
+  },
   need: { ingredients: 'Ingredient lookup', shades: 'Finding your shade', label: 'How to read a label', newProduct: 'Trying something new' },
   loading: 'Loading Home',
   loadError: 'We couldn’t load your Home screen. Check your connection and try again.',
@@ -161,6 +171,10 @@ export const partnerPlaceholders = {
 // Saved, from the Week 8 Step 5 Saved hi-fi (15 to 18)
 export const savedCopy = {
   title: 'Saved',
+  boardsRowTitle: 'Your boards',
+  seeAll: 'See all',
+  seeAllBoards: 'See all boards',
+  recentProductsTitle: 'Recently saved products',
   intro: 'Your guidance, products and boards in one place.',
   loading: 'Loading your saved guidance',
   tabs: [
