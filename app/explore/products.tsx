@@ -1,14 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
-import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
-import { PageHeader } from '@/components/PageHeader';
-import { ProductThumb } from '@/components/ProductThumb';
+import { NavHeader } from '@/components/NavHeader';
+import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { Tabs } from '@/components/Tabs';
-import { layout, space, type } from '@/constants/tokens';
+import { fontFamily, layout, space, type } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';
 import { departments, findCategory, findDepartment } from '@/data/categories';
 import { productsCopy } from '@/data/exploreCopy';
@@ -16,8 +15,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfileData } from '@/hooks/useProfileData';
 import { productsFor } from '@/lib/explore';
 import { pickedAreas } from '@/lib/quizFlow';
+import { isFragranceFree, mayFit, sortProducts, type SortKey } from '@/lib/fit';
 
-type Params = { department?: string; category?: string; sub?: string; forYou?: string };
+type Params = { department?: string; category?: string; sub?: string; forYou?: string; ff?: string; sort?: string };
 
 // Prototype screen 09, with Ulta- and Sephora-style departments, categories and subcategories.
 // The choice lives in the link (params), so Back and refresh keep the same filter
@@ -41,24 +41,50 @@ function ProductsContent({ userId }: { userId: string }) {
     ? productsFor({ areas })
     : productsFor({ department: department?.id, category: category?.id, sub: params.sub || undefined });
 
-  const set = (next: Params) => router.setParams({ department: undefined, category: undefined, sub: undefined, forYou: undefined, ...next });
+  const fragranceOnly = params.ff === '1';
+  const sort: SortKey = params.sort === 'az' ? 'az' : 'fit';
+  const shown = sortProducts(fragranceOnly ? list.filter(isFragranceFree) : list, sort, areas);
+  const set = (next: Params) =>
+    router.setParams({ department: undefined, category: undefined, sub: undefined, forYou: undefined, ff: params.ff, sort: params.sort, ...next });
+  const title = category?.label ?? department?.label ?? productsCopy.title;
 
   return (
     <Screen>
-      <PageHeader title={productsCopy.title} backTo="/explore" />
+      <NavHeader
+        backLabel={category && department ? department.label : 'Explore'}
+        backTo="/explore"
+        title={title}
+        actions={[{ icon: 'search', label: 'Search', onPress: () => router.push('/search') }]}
+      />
 
-      <View style={styles.bleed}>
-        <Tabs
-          scrollable
-          tabs={[
-            { key: 'foryou', label: productsCopy.forYou },
-            { key: 'all', label: productsCopy.all },
-            ...departments.map((d) => ({ key: d.id, label: d.short })),
-          ]}
-          activeKey={forYou ? 'foryou' : (department?.id ?? 'all')}
-          onChange={(key) => (key === 'foryou' ? set({ forYou: '1' }) : key === 'all' ? set({}) : set({ department: key }))}
+      <View style={styles.wrap}>
+        <Chip
+          label={productsCopy.myAreas}
+          state={forYou ? 'selected' : 'default'}
+          onPress={() => (forYou ? set({}) : set({ forYou: '1' }))}
+        />
+        <Chip
+          label={productsCopy.fragranceFree}
+          state={fragranceOnly ? 'selected' : 'default'}
+          onPress={() => router.setParams({ ff: fragranceOnly ? undefined : '1' })}
         />
       </View>
+
+      {/* The department tabs only show when browsing everything; inside a department, the header says where you are */}
+      {!department ? (
+      <View style={styles.bleed}>
+          <Tabs
+            scrollable
+            tabs={[
+              { key: 'foryou', label: productsCopy.forYou },
+              { key: 'all', label: productsCopy.all },
+              ...departments.map((d) => ({ key: d.id, label: d.short })),
+            ]}
+            activeKey={forYou ? 'foryou' : 'all'}
+            onChange={(key) => (key === 'foryou' ? set({ forYou: '1' }) : key === 'all' ? set({}) : set({ department: key }))}
+          />
+        </View>
+      ) : null}
 
       {department && !forYou ? (
         <View style={styles.wrap}>
@@ -96,17 +122,33 @@ function ProductsContent({ userId }: { userId: string }) {
       ) : list.length === 0 ? (
         forYou && !areas.length ? null : <Text style={styles.empty}>{productsCopy.categoryEmpty}</Text>
       ) : (
-        <View style={styles.list}>
-          {list.map((product) => (
-            <ListRow
-              key={product.id}
-              label={product.name}
-              detail={`${product.brand} · ${product.type}`}
-              leading={<ProductThumb product={product} />}
-              onPress={() => router.push(`/explore/product/${product.id}`)}
-            />
-          ))}
-        </View>
+        <>
+          <View style={styles.countRow}>
+            <Text style={styles.count}>{productsCopy.count(shown.length)}</Text>
+            <Pressable
+              onPress={() => router.setParams({ sort: sort === 'fit' ? 'az' : undefined })}
+              accessibilityRole="button"
+              accessibilityLabel={`${productsCopy.sortLabel} ${productsCopy.sorts[sort]}. Tap to change`}
+              style={styles.sort}
+            >
+              <Text style={styles.sortText}>
+                {productsCopy.sortLabel} <Text style={styles.sortValue}>{productsCopy.sorts[sort]}</Text>
+              </Text>
+            </Pressable>
+          </View>
+          <View style={styles.grid}>
+            {shown.map((product) => (
+              <View key={product.id} style={styles.cell}>
+                <ProductTile
+                  product={product}
+                  fits={mayFit(product, areas)}
+                  info={product.hasShades ? productsCopy.shades : product.size}
+                  onPress={() => router.push(`/explore/product/${product.id}`)}
+                />
+              </View>
+            ))}
+          </View>
+        </>
       )}
     </Screen>
   );
@@ -132,8 +174,38 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.body,
     color: c.inkMuted,
   },
-  list: {
-    gap: space[8],
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  count: {
+    ...type.title,
+    fontFamily: fontFamily.display,
+    color: c.brand,
+  },
+  sort: {
+    minHeight: layout.minTouchTarget,
+    justifyContent: 'center',
+  },
+  sortText: {
+    ...type.body,
+    color: c.ink,
+  },
+  sortValue: {
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+  // Two columns, like Ulta's and Sephora's product grids
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -space[8],
+    rowGap: space[16],
+  },
+  cell: {
+    width: '50%',
+    paddingHorizontal: space[8],
   },
   art: {
     width: space[32] + space[8],

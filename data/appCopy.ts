@@ -114,6 +114,10 @@ export const resultLabels = {
 // Home, from the Week 8 Step 5 Home hi-fi (07 and 07B). "Good afternoon" and "Good evening"
 // follow "Good morning" from the design
 export const homeCopy = {
+  // Dec 1 blend: Ulta's shortcut buttons and Sephora's "Need a little guidance?" row
+  shortcuts: { result: 'Results', lists: 'Lists', scan: 'Scan' },
+  needTitle: 'Need a little guidance?',
+  need: { ingredients: 'Ingredient lookup', shades: 'Finding your shade', label: 'How to read a label', newProduct: 'Trying something new' },
   loading: 'Loading Home',
   loadError: 'We couldn’t load your Home screen. Check your connection and try again.',
   morning: 'Good morning',
@@ -208,6 +212,8 @@ export const savedCopy = {
   pinCount: (n: number) => (n === 1 ? '1 pin' : `${n} pins`),
   boardsLoading: 'Loading your boards',
   addToBoard: 'Add to board',
+  // Dec 1 blend: the product page's bottom bar, like Ulta's add button but for lists, not a cart
+  saveToList: 'Save to a list',
   chooseBoard: 'Choose a board',
   pinned: (board: string) => `Added to ${board}`,
   alreadyPinned: 'On this board',

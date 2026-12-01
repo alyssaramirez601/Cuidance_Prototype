@@ -13,13 +13,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { FeatureCard } from '@/components/FeatureCard';
 import { GuideRow } from '@/components/GuideRow';
 import { HomeHeader } from '@/components/HomeHeader';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { PartnerHighlightCard } from '@/components/PartnerHighlightCard';
-import { ProductMiniCard } from '@/components/ProductMiniCard';
+import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
+import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { SwipeRow } from '@/components/SwipeRow';
@@ -33,7 +34,6 @@ import { careArt, featureArt, headerArt, homeArtRatio, homeCareDepartments, part
 import { partnerProducts } from '@/data/partnerContent';
 import { useAuth } from '@/hooks/useAuth';
 import { firstNameFrom } from '@/lib/auth';
-import { isFocused } from '@/lib/focus';
 import { articleArt, productsFor } from '@/lib/explore';
 import { homeDataFrom, homeState, type HomeData } from '@/lib/homeState';
 import { loadAllAnswers } from '@/lib/quizAnswers';
@@ -96,7 +96,8 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
         notificationsLabel={exploreCopy.notifications}
         accentArt={headerArt?.[scheme]}
       />
-      <SearchEntry />
+      <SearchBar showIcons={false} />
+      <Shortcuts />
     </>
   );
 
@@ -149,32 +150,70 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
           ))}
         </View>
       </Appear>
-      <Appear order={7} style={styles.partners}>
+      <Appear order={7} style={styles.section}>
+        <NeedGuidance />
+      </Appear>
+      <Appear order={8} style={styles.partners}>
         <PartnerHighlights />
       </Appear>
     </Screen>
   );
 }
 
-// Looks like a search field, like Ulta's and Sephora's Home, and opens Explore where search lives
-function SearchEntry() {
+// Ulta's round shortcut buttons under the greeting (Dec 1 blend)
+function Shortcuts() {
   const styles = useStyles();
   const c = useColors();
+  const { g } = useTheme();
   const router = useRouter();
+  const items: { key: string; label: string; icon: IconName; go: () => void }[] = [
+    { key: 'result', label: homeCopy.shortcuts.result, icon: 'quiz', go: () => router.push('/quiz/result') },
+    { key: 'lists', label: homeCopy.shortcuts.lists, icon: 'list', go: () => router.navigate('/saved') },
+    { key: 'scan', label: homeCopy.shortcuts.scan, icon: 'scan', go: () => router.push('/explore/scan') },
+  ];
   return (
-    <Appear order={1}>
-      <Pressable
-        onPress={() => router.navigate('/explore')}
-        accessibilityRole="search"
-        accessibilityLabel={homeCopy.searchHint}
-        style={(state) => [styles.search, isFocused(state) && styles.focused]}
-      >
-        <Icon name="search" size={sizes.icon.medium} color={c.inkMuted} />
-        <Text style={styles.searchText}>{homeCopy.searchHint}</Text>
-      </Pressable>
-    </Appear>
+    <View style={styles.shortcuts}>
+      {items.map((it) => (
+        <Pressable key={it.key} onPress={it.go} accessibilityRole="button" accessibilityLabel={it.label} style={styles.shortcut}>
+          <View style={[styles.shortcutCircle, { boxShadow: g.shadowLift }]}>
+            <Icon name={it.icon} size={sizes.icon.large} color={c.brand} />
+          </View>
+          <Text style={styles.shortcutLabel}>{it.label}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
+
+// Sephora's "Need a little guidance?" tiles (Dec 1 blend), each opening a guide
+function NeedGuidance() {
+  const styles = useStyles();
+  const c = useColors();
+  const { g } = useTheme();
+  const router = useRouter();
+  const tiles: { key: string; label: string; icon: IconName; tint: string; go: () => void }[] = [
+    { key: 'ingredients', label: homeCopy.need.ingredients, icon: 'flask', tint: g.olive, go: () => router.push('/explore/ingredients') },
+    { key: 'shades', label: homeCopy.need.shades, icon: 'swatch', tint: g.clay, go: () => router.push('/explore/article/shades-every-tone') },
+    { key: 'label', label: homeCopy.need.label, icon: 'book', tint: g.waveBlue, go: () => router.push('/explore/article/read-a-label') },
+    { key: 'new', label: homeCopy.need.newProduct, icon: 'sun', tint: g.green, go: () => router.push('/explore/article/new-product') },
+  ];
+  return (
+    <>
+      <SectionHeader title={homeCopy.needTitle} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleedRow} contentContainerStyle={styles.needRow}>
+        {tiles.map((t) => (
+          <Pressable key={t.key} onPress={t.go} accessibilityRole="button" accessibilityLabel={t.label} style={[styles.needTile, { boxShadow: g.shadowLift }]}>
+            <Text style={styles.needLabel}>{t.label}</Text>
+            <View style={[styles.needIcon, { backgroundColor: t.tint }]}>
+              <Icon name={t.icon} size={sizes.icon.large} color={c.ink} />
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
 
 function GuidanceFeature({ data }: { data: HomeData }) {
   const router = useRouter();
@@ -305,12 +344,7 @@ function ForYou({ data }: { data: HomeData }) {
           {rest.length ? (
             <SwipeRow title={productsCopy.forYou} header={<></>}>
               {rest.map((product) => (
-                <ProductMiniCard
-                  key={product.id}
-                  product={product}
-                  label={product.name}
-                  onPress={() => router.push(`/explore/product/${product.id}`)}
-                />
+                <ProductTile key={product.id} product={product} width={150} fits onPress={() => router.push(`/explore/product/${product.id}`)} />
               ))}
             </SwipeRow>
           ) : null}
@@ -394,6 +428,62 @@ function HomeSkeleton() {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  shortcuts: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: space[12],
+  },
+  shortcut: {
+    alignItems: 'center',
+    gap: space[4],
+    minWidth: layout.minTouchTarget + space[12],
+  },
+  shortcutCircle: {
+    width: space[48],
+    height: space[48],
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surface,
+  },
+  shortcutLabel: {
+    ...type.caption,
+    fontWeight: '600',
+    color: c.brand,
+  },
+  bleedRow: {
+    marginHorizontal: -layout.screenEdge,
+    flexGrow: 0,
+  },
+  needRow: {
+    gap: space[12],
+    paddingHorizontal: layout.screenEdge,
+    paddingVertical: space[8],
+  },
+  needTile: {
+    width: space[48] * 2 + space[16],
+    height: space[48] * 2 + space[16],
+    padding: space[12],
+    justifyContent: 'space-between',
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
+  needLabel: {
+    ...type.caption,
+    fontWeight: '600',
+    color: c.ink,
+  },
+  needIcon: {
+    alignSelf: 'flex-end',
+    width: space[32] + space[8],
+    height: space[32] + space[8],
+    borderTopLeftRadius: radius.pill,
+    borderTopRightRadius: radius.pill,
+    borderBottomLeftRadius: radius.small,
+    borderBottomRightRadius: radius.small,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // With the page's own 16 gap, sections sit 24 apart
   section: {
     gap: space[12],

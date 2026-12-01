@@ -73,6 +73,7 @@ function RootNavigator() {
           <Stack.Screen name="profile/privacy" />
           <Stack.Screen name="profile/notifications" />
           <Stack.Screen name="profile/account" />
+          <Stack.Screen name="search" />
           <Stack.Screen name="explore/department/[id]" />
           <Stack.Screen name="explore/products" />
           <Stack.Screen name="explore/product/[id]" />
