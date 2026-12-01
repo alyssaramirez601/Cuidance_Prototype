@@ -10,9 +10,9 @@ import { PrivacySheet } from '@/components/PrivacySheet';
 import { Screen } from '@/components/Screen';
 import { Tabs } from '@/components/Tabs';
 import { TextInput } from '@/components/TextInput';
-import { TopBar } from '@/components/TopBar';
-import { layout, space, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { Icon } from '@/components/Icon';
+import { colors, layout, sizes, space, type } from '@/constants/tokens';
+import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { isGoogleSignInAvailable, useGoogleSignIn } from '@/hooks/useGoogleSignIn';
 import { signUp } from '@/lib/auth';
 
@@ -20,11 +20,13 @@ const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const PRIVACY_LABEL = 'I\u2019ve reviewed Privacy & Trust. My answers are used to shape my guidance, and my data is not sold.';
 // Cut from the bottom of the Week 8 hi-fi "02 · Create account" design
-const footerArt = require('@/assets/images/auth-footer.png');
+// Dec 1 design: the collage strip cut from Alyssa's new Sign in designs, one per mode
+const footerArt = {
+  light: require('@/assets/welcome/auth-footer-light.png'),
+  dark: require('@/assets/welcome/auth-footer-dark.png'),
+};
+const FOOTER_RATIO = 816 / 188;
 // The strip never grows past its height in the design
-const FOOTER_ART_MAX_HEIGHT = 88;
-// Below this the strip reads as a stray stripe, so it's hidden instead
-const FOOTER_ART_MIN_HEIGHT = space[32];
 const authTabs = [
   { key: 'create', label: 'Create account' },
   { key: 'sign-in', label: 'Sign in' },
@@ -33,7 +35,7 @@ const authTabs = [
 export default function CreateAccountScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const [artTooShort, setArtTooShort] = useState(false);
+  const { scheme, g, c } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,9 +69,18 @@ export default function CreateAccountScreen() {
   }
 
   return (
-    <Screen compact>
+    <Screen compact background={g.welcomePage}>
       <View style={styles.topBar}>
-        <TopBar onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        {/* Dec 1 design: a plain Back on the page color, no bar behind it */}
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          style={styles.back}
+        >
+          <Icon name="back" size={sizes.icon.large} color={c.brand} />
+          <Text style={styles.backText}>Back</Text>
+        </Pressable>
       </View>
 
       <View style={styles.header}>
@@ -157,15 +168,8 @@ export default function CreateAccountScreen() {
         <Text style={styles.linkLabel}>Already have an account? Sign in</Text>
       </Pressable>
 
-      {/* Anchored bottom right so the arch never gets cut; hidden when there's only room for a sliver */}
-      <Image
-        source={footerArt}
-        style={[styles.footerArt, artTooShort && styles.footerArtHidden]}
-        contentFit="cover"
-        contentPosition="right bottom"
-        accessible={false}
-        onLayout={(event) => setArtTooShort(event.nativeEvent.layout.height < FOOTER_ART_MIN_HEIGHT)}
-      />
+      {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
+      <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} />
 
       <PrivacySheet
         visible={showPrivacy}
@@ -179,17 +183,27 @@ export default function CreateAccountScreen() {
   );
 }
 
-const useStyles = makeStyles((c) => StyleSheet.create({
-  // The back button lines up with the screen edge, like the design
+const useStyles = makeStyles((c, g) => StyleSheet.create({
   topBar: {
-    marginHorizontal: -space[16],
+    marginHorizontal: -space[4],
+  },
+  back: {
+    alignSelf: 'flex-start',
+    minHeight: layout.minTouchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[4],
+  },
+  backText: {
+    ...type.label,
+    color: c.brand,
   },
   header: {
     gap: space[4],
   },
   title: {
     ...type.heading,
-    color: c.ink,
+    color: g.welcomePage === '#0A2619' ? colors.dark.ink : colors.light.brand,
   },
   subtitle: {
     ...type.body,
@@ -208,15 +222,11 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.label,
     color: c.accent,
   },
-  // Shares any spare height at the bottom, and disappears on short screens so the form still fits
+  // Pushed to the bottom by marginTop auto; the spare height goes above it, never below
   footerArt: {
-    flex: 1,
-    minHeight: 0,
-    maxHeight: FOOTER_ART_MAX_HEIGHT,
+    marginTop: 'auto',
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-  },
-  footerArtHidden: {
-    opacity: 0,
+    aspectRatio: FOOTER_RATIO,
   },
 }));

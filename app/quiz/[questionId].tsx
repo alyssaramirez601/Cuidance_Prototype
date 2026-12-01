@@ -152,11 +152,10 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
       </View>
 
       <View style={styles.options} accessibilityRole={isSingle ? 'radiogroup' : undefined}>
-        {question.options.map((option, index) => (
+        {question.options.map((option) => (
           <AnswerOption
             key={option.id}
             look="row"
-            letter={String.fromCharCode(97 + index)}
             label={option.label}
             indicator={isSingle ? 'radio' : 'checkbox'}
             state={optionState(option.id)}
