@@ -192,7 +192,7 @@ function ExploreContent({ userId }: { userId: string }) {
                       <Image source={painted} style={styles.fill} contentFit="cover" accessible={false} />
                     ) : (
                       <View style={styles.paperTile}>
-                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" accessible={false} />
+                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} />
                       </View>
                     )}
                     <Text style={styles.tileLabel}>{tile.label}</Text>
@@ -447,12 +447,13 @@ const useStyles = makeStyles((c, g) => {
     overflow: 'hidden',
     boxShadow: g.shadowLift,
   },
+  // Art hugs the right edge so it keeps clear of the label (Nov 30)
   paperTileArt: {
     position: 'absolute',
-    right: space[8],
+    right: space[4],
     bottom: space[4],
-    width: '50%',
-    height: '78%',
+    width: '44%',
+    height: '74%',
   },
   tileLabel: {
     position: 'absolute',
