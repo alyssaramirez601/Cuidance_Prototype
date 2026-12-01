@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SearchBar } from '@/components/SearchBar';
 import { ArtTile } from '@/components/ArtTile';
@@ -94,13 +94,13 @@ function GuidanceTab({ userId, onBoards }: { userId: string; onBoards: () => voi
   return (
     <>
       <Text style={styles.intro}>{savedCopy.guidanceIntro}</Text>
-      <FlatList
-        data={state.results}
-        keyExtractor={(item) => item.id}
-        scrollEnabled={false}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => <SavedResultCard result={item} onPress={() => router.push(`/saved/${item.id}`)} />}
-      />
+      {/* A plain list, not a FlatList with scrolling turned off: on the web that blocked page scrolling
+          whenever a finger started on a card (Alyssa, Dec 1). The page's own scroll view does the scrolling */}
+      <View style={styles.list}>
+        {state.results.map((item) => (
+          <SavedResultCard key={item.id} result={item} onPress={() => router.push(`/saved/${item.id}`)} />
+        ))}
+      </View>
       <BoardsRow userId={userId} onBoards={onBoards} />
       <RecentProducts userId={userId} />
     </>
