@@ -87,7 +87,7 @@ supabase/migrations/ # SQL for the database, run in the Supabase SQL Editor
 ## Navigation (Expo Router)
 
 - Each file in `app/` is a route: `app/index.tsx` is `/` and `app/(tabs)/profile.tsx` is `/profile`.
-- The bottom tab bar has 5 tabs, in this order: Home, Explore, Saved, Shop, Profile. **Pending team decision:** peer testing found the tabs a bit much and routines hard to find under Education. Don't move or merge tabs until Alyssa and Esme decide.
+- The bottom tab bar has 5 tabs, in this order: Home, Explore, Saved, Partners, Profile. Partners was Shop until Dec 1 (Alyssa): same route (`/shop`), renamed because it holds partnerships and workshops, not a store. **Pending team decision:** peer testing found the tabs a bit much and routines hard to find under Education. Don't move or merge tabs until Alyssa and Esme decide.
 - The quiz runs as its own stack outside the tabs, with "Save and exit" always available.
 - The result lives at `quiz/result` and must offer "Change my answers" (back to the last question) and "Start over" (clears the quiz).
 
@@ -101,7 +101,7 @@ supabase/migrations/ # SQL for the database, run in the Supabase SQL Editor
 ## Styling and design system
 
 - Style with `StyleSheet.create` and tokens from `constants/tokens.ts`, which is the only place colors, type, spacing and radius come from. Never hard-code a color, size, spacing or radius value in a screen.
-- **Colors:** Esme's accessible palette, as color roles in `colors` (names mirror the Figma variables). The app has Light and Dark mode (Nov 20, 2026). People choose Match my phone, Light or Dark in Profile › Account settings. Screens never read `colors.light` or `colors.dark` directly: use `makeStyles((c, g) => ...)` and `useColors()` from `hooks/useTheme.tsx`, so every color follows the current mode. Every screen, component, illustration and mockup must ship in both Light and Dark; nothing is light only. Check both modes before opening a PR, and keep every text pair at 4.5:1 in both. If a value changes, change it in Figma first, then in `tokens.ts`. If this table and `tokens.ts` ever differ, `tokens.ts` wins. Check with Esme before changing roles.
+- **Colors:** Esme's accessible palette, as color roles in `colors` (names mirror the Figma variables). The app has Light and Dark mode (Nov 20, 2026). People choose Use system settings, Light or Dark in Profile › Account settings. Screens never read `colors.light` or `colors.dark` directly: use `makeStyles((c, g) => ...)` and `useColors()` from `hooks/useTheme.tsx`, so every color follows the current mode. Every screen, component, illustration and mockup must ship in both Light and Dark; nothing is light only. Check both modes before opening a PR, and keep every text pair at 4.5:1 in both. If a value changes, change it in Figma first, then in `tokens.ts`. If this table and `tokens.ts` ever differ, `tokens.ts` wins. Check with Esme before changing roles.
 
 | Role | Name | Light value | Use |
 |---|---|---|---|

@@ -127,7 +127,7 @@ export const accountCopy = {
   nameRequired: 'Enter your name.',
   // New (Nov 20): light and dark mode. System follows the phone's setting
   appearanceTitle: 'Appearance',
-  appearanceSystem: 'Match my phone',
+  appearanceSystem: 'Use system settings',
   appearanceLight: 'Light',
   appearanceDark: 'Dark',
   appearanceDetail: 'Saved on this device only.',

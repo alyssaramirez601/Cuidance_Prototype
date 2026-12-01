@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { CollageHeader } from '@/components/CollageHeader';
+import { SearchBar } from '@/components/SearchBar';
 import { ArtTile } from '@/components/ArtTile';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -41,7 +41,14 @@ export default function SavedScreen() {
   }
   return (
     <Screen>
-      <CollageHeader variant="saved" title={savedCopy.title} intro={savedCopy.intro} />
+      {/* Dec 1 blend: Sephora's search bar, then the page title, like the other tabs */}
+      <SearchBar />
+      <View style={styles.head}>
+        <Text style={styles.pageTitle} accessibilityRole="header">
+          {savedCopy.title}
+        </Text>
+        <Text style={styles.pageIntro}>{savedCopy.intro}</Text>
+      </View>
       <View style={styles.tabs}>
         <Tabs tabs={savedCopy.tabs} activeKey={tab} onChange={(key) => setTab(key as SavedTab)} />
       </View>
@@ -344,6 +351,17 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  head: {
+    gap: space[4],
+  },
+  pageTitle: {
+    ...type.display,
+    color: c.brand,
+  },
+  pageIntro: {
+    ...type.body,
+    color: c.inkMuted,
+  },
   tabs: {
     marginHorizontal: -layout.screenEdge,
     paddingHorizontal: space[8],

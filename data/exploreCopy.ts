@@ -154,9 +154,9 @@ export const ingredientsCopy = {
 
 export const educationCopy = {
   title: 'Education',
-  intro: 'Search articles, tips, and explainers',
+  intro: 'Search articles, how-to guides, and explainers',
   all: 'All',
-  kinds: ['All', 'Articles', 'Tips', 'Explainers'],
+  kinds: ['All', 'Articles', 'How-to guides', 'Explainers'],
   readTime: (minutes: number) => `${minutes} min read`,
   sourcesTitle: 'Sources',
   notFoundTitle: 'Article not found',

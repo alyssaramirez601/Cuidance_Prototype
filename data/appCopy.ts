@@ -212,6 +212,11 @@ export const savedCopy = {
   pinCount: (n: number) => (n === 1 ? '1 pin' : `${n} pins`),
   boardsLoading: 'Loading your boards',
   addToBoard: 'Add to board',
+  // Board notes (Dec 1): the admin's "Saved Routine Notes"
+  noteLabel: 'Notes',
+  noteHelper: 'Jot down how you use these, or what to try next. Only you can see this.',
+  noteSave: 'Save note',
+  noteSaved: 'Note saved',
   // Dec 1 blend: the product page's bottom bar, like Ulta's add button but for lists, not a cart
   saveToList: 'Save to a list',
   chooseBoard: 'Choose a board',

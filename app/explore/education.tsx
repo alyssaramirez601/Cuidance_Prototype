@@ -15,7 +15,7 @@ import { articles, type ArticleKind } from '@/data/education';
 import { educationCopy, exploreCopy } from '@/data/exploreCopy';
 import { articleArt, searchArticles } from '@/lib/explore';
 
-const KIND_FOR_CHIP: Record<string, ArticleKind | null> = { All: null, Articles: 'Article', Tips: 'Tip', Explainers: 'Explainer' };
+const KIND_FOR_CHIP: Record<string, ArticleKind | null> = { All: null, Articles: 'Article', 'How-to guides': 'How-to guide', Explainers: 'Explainer' };
 
 // Prototype screens 12 and 12B in one: search, a type filter, and the article list
 export default function EducationScreen() {

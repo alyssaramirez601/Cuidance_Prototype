@@ -7,7 +7,8 @@ import type { CareArea } from '@/data/outcomeTypes';
 import { emergencyLine } from '@/data/safety';
 import { labelGuide } from '@/data/labelGuide';
 
-export type ArticleKind = 'Article' | 'Tip' | 'Explainer';
+// Matches the Admin Web's Guidance Content types (Dec 1): Educational article, How-to guide, Explainer
+export type ArticleKind = 'Article' | 'How-to guide' | 'Explainer';
 
 export type Article = {
   id: string;
@@ -69,7 +70,7 @@ export const articles: Article[] = [
     id: 'new-product',
     title: 'Trying a new product',
     area: 'skin',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before using a new product widely, you may want to try it on a small area first. The American Academy of Dermatology suggests testing twice a day for seven to ten days. For a cleanser, follow its usual rinse-off directions. Stop if a reaction appears.',
@@ -108,7 +109,7 @@ export const articles: Article[] = [
     id: 'dye-and-heat',
     title: 'Hair dye and heat smoothing safety',
     area: 'hair',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before each dye use, follow the label’s skin-test instructions, even if you have used that dye before. FDA advises testing two days before use, including for salon coloring. If a reaction appears, do not use the dye.',
@@ -127,7 +128,7 @@ export const articles: Article[] = [
     id: 'body-new-product',
     title: 'Testing a new body product',
     area: 'body',
-    kind: 'Tip',
+    kind: 'How-to guide',
     minutes: 1,
     paragraphs: [
       'Before using an unfamiliar skin-care product widely, you may want to test it on a small area first. AAD suggests testing twice a day for seven to ten days. Follow the product’s usual directions, including rinsing off a cleanser. Stop if a reaction appears.',

@@ -8,6 +8,7 @@ import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { TextInput } from '@/components/TextInput';
 import { Toast } from '@/components/Toast';
 import { layout, radius, space, type } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';
@@ -15,7 +16,7 @@ import { savedCopy } from '@/data/appCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
 import { useSavedResults } from '@/hooks/useSavedResults';
-import { deleteBoard, removePin, type Pin } from '@/lib/boards';
+import { deleteBoard, removePin, saveBoardNote, type Pin } from '@/lib/boards';
 import { pinView, type PinView } from '@/lib/explore';
 
 export default function BoardScreen() {
@@ -84,6 +85,7 @@ function BoardContent({ userId }: { userId: string }) {
     <Screen>
       <PageHeader title={board.name} intro={savedCopy.pinCount(board.pins.length)} backTo="/saved" />
       {error ? <Toast type="error" message={error} /> : null}
+      <BoardNote boardId={board.id} initial={board.note} onSaved={reload} />
 
       {pins.length === 0 ? (
         <Text style={styles.empty}>{savedCopy.boardEmpty}</Text>
@@ -169,3 +171,42 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.accent,
   },
 }));
+
+// A small notes box under the board's title (Dec 1). Saves only when asked, so typing never writes
+function BoardNote({ boardId, initial, onSaved }: { boardId: string; initial: string; onSaved: () => void }) {
+  const [note, setNote] = useState(initial);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const changed = note !== initial;
+  async function save() {
+    setStatus('saving');
+    const result = await saveBoardNote(boardId, note);
+    setStatus(result.ok ? 'saved' : 'error');
+    if (result.ok) onSaved();
+  }
+  return (
+    <View style={noteStyles.box}>
+      <TextInput
+        label={savedCopy.noteLabel}
+        helper={savedCopy.noteHelper}
+        value={note}
+        onChangeText={(t) => {
+          setNote(t);
+          setStatus('idle');
+        }}
+        multiline
+        maxLength={500}
+      />
+      {changed || status === 'saving' ? (
+        <Button label={savedCopy.noteSave} style="secondary" loading={status === 'saving'} onPress={save} />
+      ) : null}
+      {status === 'saved' ? <Toast type="success" message={savedCopy.noteSaved} /> : null}
+      {status === 'error' ? <Toast type="error" message="We couldn’t save that. Check your connection and try again." /> : null}
+    </View>
+  );
+}
+
+const noteStyles = StyleSheet.create({
+  box: {
+    gap: space[8],
+  },
+});
