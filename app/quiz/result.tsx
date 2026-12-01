@@ -45,7 +45,11 @@ type SheetContent = {
 
 // Non-figurative hero (no person, a team decision), made in the Welcome collage style from the
 // artwork kit prompt 07, and the collage strip from the chosen quiz hi-fi
-const footerArt = require('@/assets/images/quiz-footer.png');
+// Light art has its paper baked in; the dark copy drops the paper and lightens the dots (Dec 1)
+const footerArtFor = {
+  light: require('@/assets/images/quiz-footer.png'),
+  dark: require('@/assets/images/quiz-footer-dark.png'),
+};
 const HERO_RATIO = RESULT_ART_RATIO;
 
 const FOOTER_ART_HEIGHT = space[48];
@@ -101,7 +105,7 @@ type ResultViewProps = {
 export function ResultView({ userId, result, answers, savedMode }: ResultViewProps) {
   const styles = useStyles();
   const c = useColors();
-  const { g } = useTheme();
+  const { g, scheme } = useTheme();
   const router = useRouter();
   // Closing goes back to where the result was opened from (Profile, Home…), skipping quiz pages
   const leaveQuiz = useLeaveQuiz();
@@ -400,7 +404,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       </View>
       )}
 
-      <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
+      <Image source={footerArtFor[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
 
       <Sheet visible={sheet !== null} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>
         {sheet ? <SheetBody content={sheet} /> : null}

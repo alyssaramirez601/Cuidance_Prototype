@@ -11,7 +11,7 @@ import { AnswerOption, type AnswerOptionState } from '@/components/AnswerOption'
 import { QuizProgress } from '@/components/QuizProgress';
 import { Screen } from '@/components/Screen';
 import { layout, radius, sizes, space, type } from '@/constants/tokens';
-import { makeStyles, useColors } from '@/hooks/useTheme';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { quizQuestions } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/quiz';
 import { useAuth } from '@/hooks/useAuth';
@@ -21,7 +21,11 @@ import { useQuizAnswer } from '@/hooks/useQuizAnswer';
 import { useQuizNext } from '@/hooks/useQuizNext';
 
 // Collage strip under the buttons, cut from the Week 8 chosen hi-fi quiz screen
-const footerArt = require('@/assets/images/quiz-footer.png');
+// Light art has its paper baked in; the dark copy drops the paper and lightens the dots (Dec 1)
+const footerArtFor = {
+  light: require('@/assets/images/quiz-footer.png'),
+  dark: require('@/assets/images/quiz-footer-dark.png'),
+};
 const FOOTER_ART_HEIGHT = space[48];
 // Below this window height (a phone browser with its toolbars), the strip is hidden so the
 // question, answers and buttons still fit in one view
@@ -63,6 +67,7 @@ type QuestionContentProps = {
 function QuestionContent({ userId, question }: QuestionContentProps) {
   const styles = useStyles();
   const c = useColors();
+  const { scheme } = useTheme();
   // Save and exit returns to wherever the quiz was started from (Dec 1)
   const leaveQuiz = useLeaveQuiz();
   const goBack = useGoBack();
@@ -108,7 +113,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
         </View>
       </View>
       {showFooterArt ? (
-        <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
+        <Image source={footerArtFor[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
       ) : null}
     </>
   );
