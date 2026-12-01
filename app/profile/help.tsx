@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Appear } from '@/components/Appear';
 import { Button } from '@/components/Button';
@@ -56,12 +56,25 @@ export default function HelpScreen() {
         })}
       </View>
 
-      <Text style={styles.caption}>{helpCopy.stillNeed}</Text>
+      {/* Dec 1 (Alyssa): a direct way to reach the team, opening the phone's mail app */}
+      <View style={[styles.emailCard, { boxShadow: g.shadowLift }]}>
+        <Text style={styles.caption}>{helpCopy.stillNeed}</Text>
+        <Button
+          label={helpCopy.emailLabel}
+          onPress={() => Linking.openURL(`mailto:${helpCopy.email}?subject=${encodeURIComponent(helpCopy.emailSubject)}`)}
+        />
+      </View>
     </Screen>
   );
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
+  emailCard: {
+    gap: space[12],
+    padding: layout.insideComponent,
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
   intro: {
     gap: space[8],
   },

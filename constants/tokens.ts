@@ -97,6 +97,10 @@ export const colors = {
 } as const;
 
 // ---------------------------------------------------------------------------
+// Skin depth swatches: the 10 published Monk Skin Tone Scale colors, deepest last. The same in both modes,
+// because they stand for skin, not for the theme. Used only for shade swatches, always beside a shade name
+export const skinDepth = ['#F6EDE4', '#F3E7DB', '#F7EAD0', '#EADABA', '#D7BD96', '#A07E56', '#825C43', '#604134', '#3A312A', '#292420'] as const;
+
 // Graphic colors (collage artwork and illustration only, never for meaning)
 // ---------------------------------------------------------------------------
 

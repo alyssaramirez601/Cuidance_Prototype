@@ -1,14 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { LoadingState } from '@/components/LoadingState';
 import { NavHeader } from '@/components/NavHeader';
 import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { Tabs } from '@/components/Tabs';
-import { fontFamily, layout, space, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { fontFamily, layout, radius, sizes, space, type } from '@/constants/tokens';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { departments, findCategory, findDepartment } from '@/data/categories';
 import { productsCopy } from '@/data/exploreCopy';
 import { useAuth } from '@/hooks/useAuth';
@@ -29,6 +31,8 @@ export default function ProductsScreen() {
 
 function ProductsContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const c = useColors();
+  const { g } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<Params>();
   const { state } = useProfileData(userId);
@@ -42,7 +46,8 @@ function ProductsContent({ userId }: { userId: string }) {
     : productsFor({ department: department?.id, category: category?.id, sub: params.sub || undefined });
 
   const fragranceOnly = params.ff === '1';
-  const sort: SortKey = params.sort === 'az' ? 'az' : 'fit';
+  const sort: SortKey = params.sort === 'fit' || params.sort === 'all' ? params.sort : 'relevant';
+  const [sortOpen, setSortOpen] = useState(false);
   const shown = sortProducts(fragranceOnly ? list.filter(isFragranceFree) : list, sort, areas);
   const set = (next: Params) =>
     router.setParams({ department: undefined, category: undefined, sub: undefined, forYou: undefined, ff: params.ff, sort: params.sort, ...next });
@@ -86,8 +91,9 @@ function ProductsContent({ userId }: { userId: string }) {
         </View>
       ) : null}
 
+      {/* One sideways row each, so the filters never take over the page (Alyssa, Dec 1) */}
       {department && !forYou ? (
-        <View style={styles.wrap}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chipRow}>
           <Chip label={productsCopy.all} state={!category ? 'selected' : 'default'} onPress={() => set({ department: department.id })} />
           {department.categories.map((cat) => (
             <Chip
@@ -97,11 +103,11 @@ function ProductsContent({ userId }: { userId: string }) {
               onPress={() => set({ department: department.id, category: cat.id })}
             />
           ))}
-        </View>
+        </ScrollView>
       ) : null}
 
       {category && category.subs.length && !forYou ? (
-        <View style={styles.wrap}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chipRow}>
           {category.subs.map((sub) => (
             <Chip
               key={sub.id}
@@ -112,7 +118,7 @@ function ProductsContent({ userId }: { userId: string }) {
               }
             />
           ))}
-        </View>
+        </ScrollView>
       ) : null}
 
       {forYou ? <Text style={styles.note}>{areas.length ? productsCopy.forYouNote : productsCopy.forYouEmpty}</Text> : null}
@@ -126,16 +132,41 @@ function ProductsContent({ userId }: { userId: string }) {
           <View style={styles.countRow}>
             <Text style={styles.count}>{productsCopy.count(shown.length)}</Text>
             <Pressable
-              onPress={() => router.setParams({ sort: sort === 'fit' ? 'az' : undefined })}
+              onPress={() => setSortOpen((open) => !open)}
               accessibilityRole="button"
-              accessibilityLabel={`${productsCopy.sortLabel} ${productsCopy.sorts[sort]}. Tap to change`}
+              accessibilityState={{ expanded: sortOpen }}
+              accessibilityLabel={`${productsCopy.sortLabel} ${productsCopy.sorts[sort]}`}
               style={styles.sort}
             >
               <Text style={styles.sortText}>
                 {productsCopy.sortLabel} <Text style={styles.sortValue}>{productsCopy.sorts[sort]}</Text>
               </Text>
+              <View style={sortOpen ? styles.chevronUp : styles.chevronDown}>
+                <Icon name="chevron" size={sizes.icon.small} color={c.ink} />
+              </View>
             </Pressable>
           </View>
+          {sortOpen ? (
+            // A small dropdown under the sort button: Relevant, Best fit, All
+            <View style={[styles.menu, { boxShadow: g.shadowLift }]} accessibilityRole="menu" accessibilityLabel={productsCopy.sortMenu}>
+              {(['relevant', 'fit', 'all'] as const).map((key) => (
+                <Pressable
+                  key={key}
+                  onPress={() => {
+                    router.setParams({ sort: key === 'relevant' ? undefined : key });
+                    setSortOpen(false);
+                  }}
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ selected: sort === key }}
+                  accessibilityLabel={productsCopy.sorts[key]}
+                  style={styles.menuItem}
+                >
+                  <Text style={[styles.menuText, sort === key && styles.menuTextOn]}>{productsCopy.sorts[key]}</Text>
+                  {sort === key ? <Icon name="check" size={sizes.icon.medium} color={c.selected} /> : null}
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           <View style={styles.grid}>
             {shown.map((product) => (
               <View key={product.id} style={styles.cell}>
@@ -184,9 +215,45 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     fontFamily: fontFamily.display,
     color: c.brand,
   },
+  chipRow: {
+    gap: space[8],
+    paddingHorizontal: layout.screenEdge,
+  },
   sort: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[4],
     minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
+  },
+  chevronDown: {
+    transform: [{ rotate: '90deg' }],
+  },
+  chevronUp: {
+    transform: [{ rotate: '-90deg' }],
+  },
+  menu: {
+    alignSelf: 'flex-end',
+    minWidth: space[48] * 4,
+    marginTop: -space[8],
+    paddingVertical: space[4],
+    borderRadius: radius.medium,
+    backgroundColor: c.surface,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[12],
+    minHeight: layout.minTouchTarget,
+    paddingHorizontal: layout.insideComponent,
+  },
+  menuText: {
+    ...type.body,
+    color: c.ink,
+  },
+  menuTextOn: {
+    fontWeight: '700',
+    color: c.selected,
   },
   sortText: {
     ...type.body,

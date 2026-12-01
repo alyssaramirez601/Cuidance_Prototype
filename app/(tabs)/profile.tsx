@@ -3,6 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
@@ -36,6 +37,7 @@ export default function ProfileScreen() {
 
 function ProfileContent({ userId, email, fallbackName }: { userId: string; email: string; fallbackName: string }) {
   const styles = useStyles();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { state, retry } = useProfileData(userId);
   const c = useColors();
@@ -66,7 +68,7 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
   ];
   const rows: { label: string; to: Href }[] = [
     { label: profileCopy.rows.products, to: '/profile/products' },
-    { label: profileCopy.moreRows.appearance, to: '/profile/account' },
+    { label: profileCopy.moreRows.appearance, to: '/profile/appearance' },
     { label: profileCopy.rows.account, to: '/profile/account' },
     { label: profileCopy.moreRows.help, to: '/profile/help' },
   ];
@@ -77,7 +79,7 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
         <Text style={styles.topTitle} accessibilityRole="header">
           {profileCopy.title}
         </Text>
-        <Pressable onPress={() => router.push('/profile/notifications')} accessibilityRole="button" accessibilityLabel={profileCopy.grid.notifications} style={styles.topIcon}>
+        <Pressable onPress={openNotifications} accessibilityRole="button" accessibilityLabel={profileCopy.grid.notifications} style={styles.topIcon}>
           <Icon name="bell" size={sizes.icon.large} color={c.brand} />
         </Pressable>
       </View>

@@ -11,6 +11,8 @@ import { ListRow } from '@/components/ListRow';
 import { NavHeader } from '@/components/NavHeader';
 import { PageHeader } from '@/components/PageHeader';
 import { ProductActions } from '@/components/ProductActions';
+import { ShadePicker } from '@/components/ShadePicker';
+import { productShades } from '@/data/shades';
 import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -161,6 +163,7 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
           <Text style={styles.caption}>{productCopy.shadePick}</Text>
         </View>
       ) : null}
+      {productShades[product.id] ? <ShadePicker list={productShades[product.id]} /> : null}
 
       {userId ? <ProductActions userId={userId} productId={product.id} layout="own" /> : null}
 

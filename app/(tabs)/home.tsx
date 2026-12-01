@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Appear } from '@/components/Appear';
 import { CareAreaTile } from '@/components/CareAreaTile';
 import { Chip } from '@/components/Chip';
@@ -66,6 +67,7 @@ export default function HomeScreen() {
 // are the ones Home already used; lib/homeState.ts decides what the feature card and band show
 function HomeContent({ userId, name }: { userId: string; name: string }) {
   const styles = useStyles();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { scheme } = useTheme();
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -92,7 +94,7 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
         greeting={greetingFor(new Date().getHours())}
         name={name}
         onProfilePress={() => router.navigate('/profile')}
-        onNotificationsPress={() => router.push('/profile/notifications')}
+        onNotificationsPress={openNotifications}
         notificationsLabel={exploreCopy.notifications}
         accentArt={headerArt?.[scheme]}
       />
@@ -187,26 +189,22 @@ function PromoCarousel() {
   const c = useColors();
   const { g, scheme } = useTheme();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  // Measured from the row itself: on the web the window is wider than the phone frame
+  const [cardWidth, setCardWidth] = useState(0);
   const [page, setPage] = useState(0);
-  const cardWidth = width - layout.screenEdge * 2;
   const cards = [
     { key: 'workshops', eyebrow: homeCopy.promo.partnerTag, title: homeCopy.promo.workshops, button: homeCopy.promo.workshopsButton, tint: c.partnerSurface, art: partnerArt?.[scheme], go: () => router.navigate('/shop') },
     { key: 'ingredients', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.ingredients, button: homeCopy.promo.ingredientsButton, tint: c.successSurface, art: careArt.skin?.[scheme], go: () => router.push('/explore/ingredients') },
     { key: 'shades', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.shades, button: homeCopy.promo.shadesButton, tint: c.surfaceWarm, art: careArt.makeup?.[scheme], go: () => router.push('/explore/article/shades-every-tone') },
   ];
   return (
-    <View style={styles.promoWrap}>
+    <View style={styles.promoWrap} onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}>
       <ScrollView
         horizontal
         pagingEnabled
-        decelerationRate="fast"
-        snapToInterval={cardWidth + space[12]}
         showsHorizontalScrollIndicator={false}
-        style={styles.bleedRow}
         contentContainerStyle={styles.promoRow}
-        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + space[12])))}
-        onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + space[12])))}
+        onScroll={(e) => cardWidth && setPage(Math.round(e.nativeEvent.contentOffset.x / cardWidth))}
         scrollEventThrottle={64}
       >
         {cards.map((card) => (
@@ -215,8 +213,9 @@ function PromoCarousel() {
             onPress={card.go}
             accessibilityRole="button"
             accessibilityLabel={`${card.eyebrow}. ${card.title}`}
-            style={[styles.promoCard, { width: cardWidth, backgroundColor: card.tint, boxShadow: g.shadowLift }]}
+            style={[styles.promoPage, { width: cardWidth || undefined }]}
           >
+            <View style={[styles.promoCard, { backgroundColor: card.tint, boxShadow: g.shadowLift }]}>
             <View style={styles.promoText}>
               <Text style={[styles.promoEyebrow, card.key === 'workshops' && styles.promoPartner]}>{card.eyebrow}</Text>
               <Text style={styles.promoTitle}>{card.title}</Text>
@@ -226,6 +225,7 @@ function PromoCarousel() {
               </View>
             </View>
             {card.art ? <Image source={card.art} style={styles.promoArt} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
+            </View>
           </Pressable>
         ))}
       </ScrollView>
@@ -251,8 +251,8 @@ function Shortcuts() {
   return (
     <View style={styles.shortcuts}>
       {items.map((it) => (
-        <Pressable key={it.key} onPress={it.go} accessibilityRole="button" accessibilityLabel={it.label} style={styles.shortcut}>
-          <View style={[styles.shortcutCircle, { boxShadow: g.shadowLift }]}>
+        <Pressable key={it.key} onPress={it.go} accessibilityRole="button" accessibilityLabel={it.label} style={[styles.shortcut, { boxShadow: g.shadowLift }]}>
+          <View style={styles.shortcutCircle}>
             <Icon name={it.icon} size={sizes.icon.large} color={c.brand} />
           </View>
           <Text style={styles.shortcutLabel}>{it.label}</Text>
@@ -513,13 +513,14 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     gap: space[12],
   },
   promoRow: {
-    gap: space[12],
-    paddingHorizontal: layout.screenEdge,
     paddingVertical: space[4],
+  },
+  promoPage: {
+    paddingHorizontal: space[4],
   },
   promoCard: {
     flexDirection: 'row',
-    minHeight: space[48] * 3 + space[16],
+    minHeight: space[48] * 3,
     borderRadius: radius.medium,
     borderBottomRightRadius: space[48],
     overflow: 'hidden',
@@ -577,27 +578,28 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     width: space[24],
     backgroundColor: c.brand,
   },
+  // Dec 1 (Alyssa): three equal buttons across the full width, instead of small circles pushed right
   shortcuts: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: space[12],
+    gap: space[8],
   },
   shortcut: {
-    alignItems: 'center',
-    gap: space[4],
-    minWidth: layout.minTouchTarget + space[12],
-  },
-  shortcutCircle: {
-    width: space[48],
-    height: space[48],
-    borderRadius: radius.pill,
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space[8],
+    minHeight: layout.minTouchTarget + space[4],
+    paddingHorizontal: space[8],
+    borderRadius: radius.medium,
     backgroundColor: c.surface,
   },
+  shortcutCircle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   shortcutLabel: {
-    ...type.caption,
-    fontWeight: '600',
+    ...type.label,
     color: c.brand,
   },
   bleedRow: {

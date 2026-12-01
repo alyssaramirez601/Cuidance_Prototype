@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Icon } from '@/components/Icon';
 import { layout, radius, sizes, space, type } from '@/constants/tokens';
 import { makeStyles, useColors } from '@/hooks/useTheme';
@@ -16,6 +17,7 @@ type SearchBarProps = {
 export function SearchBar({ fill, showIcons = true }: SearchBarProps) {
   const styles = useStyles();
   const c = useColors();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   return (
     <View style={styles.row}>
@@ -38,7 +40,7 @@ export function SearchBar({ fill, showIcons = true }: SearchBarProps) {
           <Pressable onPress={() => router.navigate('/saved')} accessibilityRole="button" accessibilityLabel="Saved" style={styles.icon}>
             <Icon name="heart" size={sizes.icon.large} color={c.brand} />
           </Pressable>
-          <Pressable onPress={() => router.push('/profile/notifications')} accessibilityRole="button" accessibilityLabel="Notifications" style={styles.icon}>
+          <Pressable onPress={openNotifications} accessibilityRole="button" accessibilityLabel="Notifications" style={styles.icon}>
             <Icon name="bell" size={sizes.icon.large} color={c.brand} />
           </Pressable>
         </>

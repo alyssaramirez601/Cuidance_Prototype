@@ -77,7 +77,8 @@ export const productsCopy = {
   fragranceFree: 'Fragrance-free',
   count: (n: number) => (n === 1 ? '1 product' : `${n} products`),
   sortLabel: 'Sort:',
-  sorts: { fit: 'Best fit', az: 'A to Z' },
+  sorts: { relevant: 'Relevant', fit: 'Best fit', all: 'All' },
+  sortMenu: 'Sort products',
   shades: 'Has shades',
 };
 
@@ -117,6 +118,11 @@ export const productCopy = {
   aboutTitle: 'About the product',
   whatItIs: 'What it is:',
   detailsTitle: 'Details',
+  shadesTitle: 'Shades',
+  shadeCount: (n: number) => `${n} shades`,
+  shadeTap: 'Tap a shade to see its name and undertone.',
+  shadeSwatchNote: 'Swatch colors are approximate and show depth only. Try shades on in person, in daylight if you can.',
+  shadeSource: 'Shade list from the brand’s website',
   detailsIntro: 'Shade names and undertones, so you can narrow down before you try one on.',
   whyLoveTitle: 'Why you’ll love it',
   seeIngredients: 'See all ingredients',

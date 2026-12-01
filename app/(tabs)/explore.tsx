@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput as RNTextInput, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
@@ -63,6 +64,7 @@ const LOGO_WIDTH = 160;
 
 function ExploreContent({ userId }: { userId: string }) {
   const styles = useStyles();
+  const { open: openNotifications } = useNotificationsMenu();
   const router = useRouter();
   const { scheme, g } = useTheme();
   const look = art[scheme];
@@ -116,7 +118,7 @@ function ExploreContent({ userId }: { userId: string }) {
       <View style={styles.topBar}>
         <Image source={look.logo} style={styles.logo} contentFit="contain" accessibilityLabel="Cuidance" />
         <Pressable
-          onPress={() => router.push('/profile/notifications')}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel={exploreCopy.notifications}
           style={styles.bell}

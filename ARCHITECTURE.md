@@ -76,6 +76,7 @@ Signed in
 ├── /profile/privacy       Privacy choices and the Privacy & Trust sheet
 ├── /profile/notifications Notification choices
 ├── /profile/account       Change the display name, send a password reset link
+├── /profile/appearance    Use system settings, Light or Dark (its own page since Dec 1)
 ├── /explore/products      Browse by department, category and subcategory (Ulta and Sephora style), or "For you"
 ├── /explore/product/[id]  Label facts, ingredients with reviewed notes, where to buy
 ├── /explore/ingredients   Ingredient lookup
@@ -98,6 +99,9 @@ Saved › Guidance reads `saved_results`. Saved › Products and Owned read `use
 - **The app holds UI state only:** which answer is selected before saving, which tab or pop-up is open, loading and error messages.
 - **Privacy and notification choices** are kept on the phone with AsyncStorage (`lib/profile.ts`) for the beta, because nothing reads them yet and there's no database column for them.
 - **Recent searches and recently viewed products** stay on the phone with AsyncStorage (`lib/recent.ts`, keys `cuidance.recentSearches` and `cuidance.recentlyViewed`).
+- **Tab bar on every signed-in page** (Dec 1): `components/StackTabBar.tsx` shows the same bar under pages that open on top of the tabs (Explore, Saved, Partners and Profile pages, search and the result). Quiz questions and Getting started don't show it.
+- **Notifications dropdown** (Dec 1): every bell opens `components/NotificationsMenu.tsx`, which lists reviewed product submissions, the latest saved result and the next partner workshop (labeled Partner). Nothing is stored; it reads `product_submissions` and `saved_results`.
+- **Shades** for complexion products live in `data/shades.ts` (copied from brand sites) until the Admin Web has a shades field.
 - **Result art** is picked from the result name in `lib/resultArt.ts`, so the result screen and its Saved card always show the same picture. Saved › Guidance also shows a boards row and recently saved products (Dec 1 blend).
 - **Light or dark mode** (Use system settings, Light, Dark) is kept on the phone with AsyncStorage (`hooks/useTheme.tsx`, key `cuidance.appearance`). So is the day the full splash last played (`hooks/useSplash.ts`, key `cuidance.splash.lastFullDay`).
 - **The sign-in session** is kept on the phone with AsyncStorage (through `lib/supabase.ts`) so people stay signed in.

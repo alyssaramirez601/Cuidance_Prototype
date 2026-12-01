@@ -32,10 +32,12 @@ export function fitReasons(product: Product, areaLabel: string): string[] {
   return reasons;
 }
 
-export type SortKey = 'fit' | 'az';
+// Dec 1 (Alyssa): Relevant keeps the curated order, Best fit puts what may fit first, All lists every product A to Z
+export type SortKey = 'relevant' | 'fit' | 'all';
 
 export function sortProducts(list: Product[], sort: SortKey, areas: string[]): Product[] {
   const copy = [...list];
-  if (sort === 'az') return copy.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === 'relevant') return copy;
+  if (sort === 'all') return copy.sort((a, b) => a.name.localeCompare(b.name));
   return copy.sort((a, b) => Number(mayFit(b, areas)) - Number(mayFit(a, areas)));
 }

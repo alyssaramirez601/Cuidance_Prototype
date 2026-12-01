@@ -54,7 +54,10 @@ export const helpCopy = {
     { id: 'details', title: 'Update my account details', body: 'Change your name, password or appearance in Account settings.', action: 'Open Account settings', to: '/profile/account' },
     { id: 'guest', title: 'A question about the guest preview', body: 'In the guest preview you can try the quiz and explore, but nothing is saved until you create an account.', action: 'Create an account', to: '/create-account' },
   ],
-  stillNeed: 'Still need help? Contacting the team from the app is coming next.',
+  stillNeed: 'Still need help? Email the Cuidance team and we’ll get back to you.',
+  emailLabel: 'Email help@cuidance.app',
+  email: 'help@cuidance.app',
+  emailSubject: 'Cuidance help',
 };
 
 export const attributesCopy = {
@@ -127,6 +130,7 @@ export const accountCopy = {
   nameRequired: 'Enter your name.',
   // New (Nov 20): light and dark mode. System follows the phone's setting
   appearanceTitle: 'Appearance',
+  appearanceIntro: 'Choose how Cuidance looks. Use system settings follows your phone’s light or dark mode.',
   appearanceSystem: 'Use system settings',
   appearanceLight: 'Light',
   appearanceDark: 'Dark',
@@ -167,4 +171,18 @@ export const profileArt = {
     body: require('@/assets/art-library/area-body.png'),
     products: require('@/assets/art-library/area-products.png'),
   } as Record<string, number>,
+};
+
+// The bell's dropdown (Dec 1, Alyssa). Lists only real events, never sample ones
+export const notificationsMenuCopy = {
+  title: 'Notifications',
+  close: 'Close notifications',
+  loading: 'Loading notifications',
+  empty: 'You’re all caught up. Updates about your guidance and products you add will show here.',
+  partner: 'Partner',
+  submission: (name: string, approved: boolean) => (approved ? `${name} was approved` : `${name} wasn’t approved`),
+  submissionDetail: 'A product you added was reviewed',
+  result: (name: string) => `${name} is saved`,
+  resultDetail: 'Your latest result, ready to revisit',
+  settings: 'Notification settings',
 };

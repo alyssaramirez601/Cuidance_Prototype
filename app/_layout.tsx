@@ -3,9 +3,12 @@ import { Newsreader_400Regular } from '@expo-google-fonts/newsreader';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 
 import { AppSplash } from '@/components/AppSplash';
 import { LoadingState } from '@/components/LoadingState';
+import { NotificationsProvider } from '@/components/NotificationsMenu';
+import { StackTabBar } from '@/components/StackTabBar';
 import { WebFrame } from '@/components/WebFrame';
 import { fontFamily } from '@/constants/tokens';
 import { ThemeProvider, useTheme } from '@/hooks/useTheme';
@@ -47,6 +50,8 @@ function RootNavigator() {
   return (
     <WebFrame>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <NotificationsProvider>
+      <View style={{ flex: 1 }}>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -73,6 +78,7 @@ function RootNavigator() {
           <Stack.Screen name="profile/privacy" />
           <Stack.Screen name="profile/notifications" />
           <Stack.Screen name="profile/account" />
+          <Stack.Screen name="profile/appearance" />
           <Stack.Screen name="profile/help" />
           <Stack.Screen name="search" />
           <Stack.Screen name="explore/department/[id]" />
@@ -91,6 +97,9 @@ function RootNavigator() {
           <Stack.Screen name="quiz/result" />
         </Stack.Protected>
       </Stack>
+      </View>
+      {session ? <StackTabBar /> : null}
+      </NotificationsProvider>
       {showSplash ? (
         <AppSplash variant={variant} firstName={firstNameFrom(session?.user.user_metadata)} onDone={finishSplash} />
       ) : null}
