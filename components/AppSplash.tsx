@@ -51,7 +51,7 @@ const LAYERS: Record<'light' | 'dark', Layer[]> = {
     { key: 'green', x: 0, y: 1456, w: 941, h: 216 },
   ],
 };
-// The waves rise about 100 ms apart, ground first, so each band comes up from behind the one in front
+// The waves rise about 180 ms apart, ground first, so each band comes up from behind the one in front
 const WAVES: LayerKey[] = ['green', 'cream2', 'olive', 'cream1', 'terra'];
 
 const ART: Record<'light' | 'dark', Partial<Record<LayerKey | 'mark' | 'word', number>>> = {
@@ -83,7 +83,8 @@ const ART: Record<'light' | 'dark', Partial<Record<LayerKey | 'mark' | 'word', n
 const MARK_RATIO = 255 / 211;
 const WORD_RATIO = 723 / 163;
 
-const HOLD_MS = { full: 400, quick: 160 };
+// Dec 1 (Alyssa): the first cut was too fast to see. The full sequence now takes about 3 seconds
+const HOLD_MS = { full: 900, quick: 400 };
 const easeOut = Easing.out(Easing.cubic);
 
 export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
@@ -120,7 +121,7 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
 
   useEffect(() => {
     const finish = () =>
-      Animated.timing(v.out, { toValue: 0, duration: 220, delay: HOLD_MS[variant], useNativeDriver }).start(() => onDone());
+      Animated.timing(v.out, { toValue: 0, duration: 400, delay: HOLD_MS[variant], useNativeDriver }).start(() => onDone());
     if (reduced) {
       const id = setTimeout(finish, 400);
       return () => clearTimeout(id);
@@ -128,8 +129,8 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
     const to = (value: Animated.Value, duration: number, delay: number) =>
       Animated.timing(value, { toValue: 1, duration, delay, easing: easeOut, useNativeDriver });
     const sequence = animate
-      ? Animated.parallel([to(v.logo, 400, 0), ...v.waves.map((w, i) => to(w, 520, 200 + i * 100)), to(v.details, 450, 650)])
-      : to(v.logo, 220, 0);
+      ? Animated.parallel([to(v.logo, 700, 0), ...v.waves.map((w, i) => to(w, 900, 500 + i * 180)), to(v.details, 800, 1500)])
+      : to(v.logo, 400, 0);
     sequence.start(finish);
     return () => sequence.stop();
     // The splash plays once per mount
