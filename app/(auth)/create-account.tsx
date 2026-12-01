@@ -22,10 +22,11 @@ const PRIVACY_LABEL = 'I\u2019ve reviewed Privacy & Trust. My answers are used t
 // Cut from the bottom of the Week 8 hi-fi "02 · Create account" design
 // Dec 1 design: the collage strip cut from Alyssa's new Sign in designs, one per mode
 const footerArt = {
-  light: require('@/assets/welcome/auth-footer-light.png'),
-  dark: require('@/assets/welcome/auth-footer-dark.png'),
+  light: require('@/assets/welcome/create-footer-light.png'),
+  dark: require('@/assets/welcome/create-footer-dark.png'),
 };
-const FOOTER_RATIO = 816 / 188;
+// Dec 1: recut from Alyssa's fixed mockups so the arch is whole. Each mode has its own crop
+const FOOTER_RATIO = { light: 831 / 227, dark: 831 / 231 };
 // The strip never grows past its height in the design
 const authTabs = [
   { key: 'create', label: 'Create account' },
@@ -169,7 +170,7 @@ export default function CreateAccountScreen() {
       </Pressable>
 
       {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
-      <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} />
+      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} />
 
       <PrivacySheet
         visible={showPrivacy}
@@ -227,6 +228,5 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     marginTop: 'auto',
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-    aspectRatio: FOOTER_RATIO,
   },
 }));
