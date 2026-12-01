@@ -187,7 +187,10 @@ export const shopCopy = {
   },
   codeLabel: 'Discount code',
   copyCode: 'Copy code · open partner site',
-  openSite: 'Open partner site',
+  openSite: 'Visit partner site',
+  highlightsTitle: 'Highlights',
+  collectionPageTitle: 'Partner collection',
+  whySeeingTitle: 'Why you’re seeing this',
   opensSite: 'Opens partner site',
   collectionCount: (count: number, detail: string) => `${count} ${count === 1 ? 'product' : 'products'} ${detail}`,
   // Prototype toast, with the sample-partner line in place of "Opens partner site"
@@ -196,7 +199,7 @@ export const shopCopy = {
   noSite: 'This is a sample partner, so there is no partner site to open yet.',
   // Partner product page (prototype 14B, from Shop)
   fromShop: 'From Partners · Partner content',
-  partnerBox: 'From Partners · Partner content. Kept separate from your guidance.',
+  partnerBox: 'This is partner content from the Partners tab. It isn’t part of your guidance, and Cuidance kept it separate on purpose.',
   notesTitle: 'Ingredient and product notes',
   keyIngredients: 'Key ingredients',
   fragrance: 'Fragrance',

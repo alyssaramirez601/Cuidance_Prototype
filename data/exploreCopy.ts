@@ -143,6 +143,7 @@ export const ingredientsCopy = {
   disclaimer: 'Ingredient information is for learning only and is not medical advice.',
   // New
   withNotes: 'Ingredients with reviewed notes',
+  allLetters: 'All',
   resultTitle: 'Ingredient results',
   commonlyUsed: 'Commonly used for',
   noNote: 'Cuidance doesn’t have a reviewed note for this ingredient yet.',
@@ -153,6 +154,7 @@ export const ingredientsCopy = {
 };
 
 export const educationCopy = {
+  featured: 'Featured',
   title: 'Education',
   intro: 'Search articles, how-to guides, and explainers',
   all: 'All',

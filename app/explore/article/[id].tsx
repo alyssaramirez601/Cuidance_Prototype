@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
-import { layout, radius, sizes, space, type } from '@/constants/tokens';
+import { layout, letterSpacing, radius, sizes, space, type } from '@/constants/tokens';
 import { makeStyles, useColors } from '@/hooks/useTheme';
 import { areaLabels, savedCopy } from '@/data/appCopy';
 import { educationCopy } from '@/data/exploreCopy';
@@ -37,12 +37,19 @@ export default function ArticleScreen() {
   const label = areaLabels[article.area];
   return (
     <Screen>
-      <PageHeader
-        title={article.title}
-        intro={`${label.charAt(0).toUpperCase() + label.slice(1)} · ${article.kind} · ${educationCopy.readTime(article.minutes)}`}
-        backTo="/explore/education"
-      />
+      <PageHeader title={educationCopy.title} backTo="/explore/education" />
+      {/* Dec 1 blend: an edge-to-edge hero with one curved corner, then an editorial title block */}
       <Image source={articleArt(article.id)} style={styles.hero} contentFit="cover" accessible={false} />
+      <View style={styles.titleBlock}>
+        <Text style={styles.eyebrow}>{article.kind}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {article.title}
+        </Text>
+        <View style={styles.metaRow}>
+          <Text style={styles.metaPill}>{label.charAt(0).toUpperCase() + label.slice(1)}</Text>
+          <Text style={styles.metaPill}>{educationCopy.readTime(article.minutes)}</Text>
+        </View>
+      </View>
       {session ? (
         <>
           <Button label={savedCopy.addToBoard} style="secondary" onPress={() => setBoardOpen(true)} />
@@ -55,8 +62,8 @@ export default function ArticleScreen() {
           />
         </>
       ) : null}
-      {article.paragraphs.map((paragraph) => (
-        <Text key={paragraph.slice(0, 40)} style={styles.body}>
+      {article.paragraphs.map((paragraph, i) => (
+        <Text key={paragraph.slice(0, 40)} style={i === 0 ? styles.lead : styles.body}>
           {paragraph}
         </Text>
       ))}
@@ -90,10 +97,43 @@ export default function ArticleScreen() {
 
 const useStyles = makeStyles((c) => StyleSheet.create({
   hero: {
-    width: '100%',
+    marginHorizontal: -layout.screenEdge,
     aspectRatio: 3 / 2,
-    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48] * 2,
     backgroundColor: c.surfaceWarm,
+  },
+  titleBlock: {
+    gap: space[8],
+  },
+  eyebrow: {
+    ...type.caption,
+    fontWeight: '700',
+    letterSpacing: letterSpacing.eyebrow,
+    textTransform: 'uppercase',
+    color: c.highlight,
+  },
+  title: {
+    ...type.heading,
+    color: c.brand,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space[8],
+  },
+  metaPill: {
+    ...type.caption,
+    color: c.ink,
+    paddingHorizontal: space[12],
+    paddingVertical: space[4],
+    borderRadius: radius.pill,
+    backgroundColor: c.surfaceWarm,
+    overflow: 'hidden',
+  },
+  lead: {
+    ...type.title,
+    fontFamily: type.heading.fontFamily,
+    color: c.ink,
   },
   body: {
     ...type.body,
