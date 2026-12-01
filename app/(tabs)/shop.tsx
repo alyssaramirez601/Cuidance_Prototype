@@ -61,7 +61,7 @@ export default function PartnersScreen() {
       <Text style={styles.notice}>{shopCopy.notice}</Text>
       <Text style={styles.sample}>{shopCopy.sampleNote}</Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.filters}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.filters} accessibilityRole="tablist">
         {FILTERS.map((f) => {
           const on = filter === f.key;
           return (
@@ -109,7 +109,7 @@ export default function PartnersScreen() {
           {partnerWorkshops.map((w, i) => (
             <Pressable key={w.id} onPress={() => setToast(shopCopy.noSite)} accessibilityRole="button" accessibilityLabel={`${w.title}, ${w.meta}`} style={[styles.workshop, { boxShadow: g.shadowLift }]}>
               <View style={[styles.workshopArt, { backgroundColor: g[FILTERS[(i + 1) % 4].tint] }]}>
-                <Image source={w.image} style={styles.workshopImage} contentFit="contain" accessible={false} />
+                <Image source={w.image} style={styles.workshopImage} contentFit="contain" accessible={false} accessibilityLabel="" />
               </View>
               <View style={styles.flex}>
                 <DisclosureLabel type={w.label} />

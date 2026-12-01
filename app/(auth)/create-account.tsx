@@ -170,7 +170,7 @@ export default function CreateAccountScreen() {
       </Pressable>
 
       {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
-      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} />
+      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} accessibilityLabel="" />
 
       <PrivacySheet
         visible={showPrivacy}

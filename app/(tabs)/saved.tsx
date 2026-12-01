@@ -187,11 +187,19 @@ function ProductsTab({ userId }: { userId: string }) {
   if (state.status === 'loading') return <LoadingState label={savedCopy.productsLoading} />;
   if (state.status === 'error') return <LoadError message={state.message} onRetry={retry} />;
   const saved = state.items.filter((i) => i.saved).map((i) => ({ item: i, product: findProduct(i.productId), partner: partnerFromRef(i.productId) }));
+  const intro = <Text style={styles.intro}>{savedCopy.productsIntro}</Text>;
   if (saved.length === 0) {
-    return <EmptyState title={savedCopy.productsEmptyTitle} body={savedCopy.productsEmptyBody} />;
+    return (
+      <>
+        {intro}
+        <EmptyState title={savedCopy.productsEmptyTitle} body={savedCopy.productsEmptyBody} />
+      </>
+    );
   }
   return (
-    <View style={styles.list}>
+    <>
+      {intro}
+      <View style={styles.list}>
       {saved.map(({ item, product, partner }) =>
         partner ? (
           <ListRow
@@ -211,7 +219,8 @@ function ProductsTab({ userId }: { userId: string }) {
           />
         ) : null,
       )}
-    </View>
+      </View>
+    </>
   );
 }
 
@@ -224,7 +233,12 @@ function OwnedTab({ userId }: { userId: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [toast, setToast] = useState('');
 
-  const addButton = <Button label={savedCopy.addOwned} style="secondary" onPress={() => router.navigate('/explore')} />;
+  const addButton = (
+    <>
+      <Text style={styles.intro}>{savedCopy.ownedIntro}</Text>
+      <Button label={savedCopy.addOwned} style="secondary" onPress={() => router.navigate('/explore')} />
+    </>
+  );
   if (state.status === 'loading') return <LoadingState label={savedCopy.productsLoading} />;
   if (state.status === 'error') return <LoadError message={state.message} onRetry={retry} />;
   const owned = state.items.filter((i) => i.owned);

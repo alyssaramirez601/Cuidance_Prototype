@@ -1,4 +1,5 @@
 import type { SavedAnswers } from '@/lib/quizFlow';
+import { sameAnswers } from '@/lib/results';
 import { supabase } from '@/lib/supabase';
 
 export type SavedResult = {
@@ -49,7 +50,12 @@ export async function listSavedResults(userId: string): Promise<SavedResultsLoad
   if (error) {
     return { ok: false, message: LOAD_ERROR };
   }
-  return { ok: true, results: (data ?? []).map((row) => toSavedResult(row as Row)) };
+  // Older accounts may hold exact repeats from before saves were checked. Show each result once, newest copy
+  const results: SavedResult[] = [];
+  for (const item of (data ?? []).map((row) => toSavedResult(row as Row))) {
+    if (!results.some((kept) => kept.name === item.name && sameAnswers(kept.answers, item.answers))) results.push(item);
+  }
+  return { ok: true, results };
 }
 
 // null means it doesn't exist or isn't this person's (row-level security hides other people's)

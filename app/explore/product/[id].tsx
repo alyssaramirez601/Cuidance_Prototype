@@ -25,7 +25,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfileData } from '@/hooks/useProfileData';
 import { findProduct, notedIngredients, productImage, productsFor, storeLinks } from '@/lib/explore';
 import { fitReasons, isFragranceFree, libraryFor, mayFit } from '@/lib/fit';
-import { pickedAreas } from '@/lib/quizFlow';
 import { recentlyViewed } from '@/lib/recent';
 
 type SectionKey = 'Top' | 'Highlights' | 'Ingredients' | 'Fit' | 'Similar';
@@ -61,8 +60,8 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
   const product = findProduct(productId)!;
   const lib = libraryFor(product);
   const { state } = useProfileData(userId ?? '');
-  const areas = state.status === 'ready' ? pickedAreas(state.data.answers) : [];
-  const fits = mayFit(product, areas);
+  const answers = state.status === 'ready' ? state.data.answers : {};
+  const fits = mayFit(product, answers);
   const [showAll, setShowAll] = useState(false);
   // Remembered on this phone for the Search page's "Recently viewed"
   useEffect(() => {
@@ -107,7 +106,7 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
         actions={[{ icon: 'search', label: 'Search', onPress: () => router.push('/search') }]}
       />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsBleed} contentContainerStyle={styles.tabs}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsBleed} contentContainerStyle={styles.tabs} accessibilityRole="tablist">
         {productCopy.sections.map((key) => (
           <Pressable
             key={key}
@@ -126,6 +125,7 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
           onPress={() => lib && Linking.openURL(lib.url)}
           accessibilityRole="link"
           accessibilityLabel={productCopy.brandLink(product.brand)}
+          hitSlop={{ top: space[12], bottom: space[12] }}
           style={styles.brandLink}
         >
           <Text style={styles.brand}>{product.brand}</Text>
@@ -146,9 +146,9 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
         <View style={styles.heroArch} />
         <View style={styles.window}>
           {image.kind === 'scene' ? (
-            <Image source={image.source} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+            <Image source={image.source} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} accessibilityLabel="" />
           ) : (
-            <Image source={image.source} style={styles.heroArt} contentFit="contain" accessible={false} />
+            <Image source={image.source} style={styles.heroArt} contentFit="contain" accessible={false} accessibilityLabel="" />
           )}
         </View>
       </Appear>
@@ -175,7 +175,7 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
               {productCopy.fitTitle}
             </Text>
             <Text style={styles.caption}>{productCopy.fitIntro}</Text>
-            {fitReasons(product, capitalize(areaLabels[product.area] ?? product.area)).map((reason) => (
+            {fitReasons(product, capitalize(areaLabels[product.area] ?? product.area), answers).map((reason) => (
               <View key={reason} style={styles.reason}>
                 <View style={styles.reasonMark}>
                   <Icon name="check" size={sizes.icon.small} color={c.onBrand} />
@@ -371,7 +371,7 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.row}>
             {similar.map((p) => (
-              <ProductTile key={p.id} product={p} width={150} fits={mayFit(p, areas)} onPress={() => router.push(`/explore/product/${p.id}`)} />
+              <ProductTile key={p.id} product={p} width={150} fits={mayFit(p, answers)} onPress={() => router.push(`/explore/product/${p.id}`)} />
             ))}
           </ScrollView>
         </View>
@@ -420,6 +420,7 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
   },
   tab: {
     minHeight: layout.minTouchTarget,
+    minWidth: layout.minTouchTarget,
     paddingHorizontal: space[12],
     justifyContent: 'center',
     borderBottomWidth: 3,

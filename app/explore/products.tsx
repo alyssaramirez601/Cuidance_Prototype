@@ -40,7 +40,8 @@ function ProductsContent({ userId }: { userId: string }) {
   const department = findDepartment(params.department);
   const category = findCategory(params.department, params.category);
 
-  const areas = state.status === 'ready' ? pickedAreas(state.data.answers) : [];
+  const answers = state.status === 'ready' ? state.data.answers : {};
+  const areas = pickedAreas(answers);
   const list = forYou
     ? productsFor({ areas })
     : productsFor({ department: department?.id, category: category?.id, sub: params.sub || undefined });
@@ -48,7 +49,7 @@ function ProductsContent({ userId }: { userId: string }) {
   const fragranceOnly = params.ff === '1';
   const sort: SortKey = params.sort === 'fit' || params.sort === 'all' ? params.sort : 'relevant';
   const [sortOpen, setSortOpen] = useState(false);
-  const shown = sortProducts(fragranceOnly ? list.filter(isFragranceFree) : list, sort, areas);
+  const shown = sortProducts(fragranceOnly ? list.filter(isFragranceFree) : list, sort, answers);
   const set = (next: Params) =>
     router.setParams({ department: undefined, category: undefined, sub: undefined, forYou: undefined, ff: params.ff, sort: params.sort, ...next });
   const title = category?.label ?? department?.label ?? productsCopy.title;
@@ -173,7 +174,7 @@ function ProductsContent({ userId }: { userId: string }) {
               <View key={product.id} style={styles.cell}>
                 <ProductTile
                   product={product}
-                  fits={mayFit(product, areas)}
+                  fits={mayFit(product, answers)}
                   info={product.hasShades ? productsCopy.shades : product.size}
                   onPress={() => router.push(`/explore/product/${product.id}`)}
                 />

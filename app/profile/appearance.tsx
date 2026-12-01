@@ -31,6 +31,7 @@ export default function AppearanceScreen() {
               onPress={() => setPreference(option.value)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
+              aria-checked={on}
               accessibilityLabel={option.label}
               style={[styles.mode, on && styles.modeOn]}
             >

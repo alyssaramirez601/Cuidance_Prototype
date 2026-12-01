@@ -35,7 +35,7 @@ export function PartnerHighlightCard({ brand, name, image, onPress }: PartnerHig
         style={(state) => [styles.card, isFocused(state) && styles.focused]}
       >
         {image ? (
-          <Image source={image} style={styles.image} contentFit="cover" accessible={false} />
+          <Image source={image} style={styles.image} contentFit="cover" accessible={false} accessibilityLabel="" />
         ) : (
           <View style={styles.image}>
             <Icon name="shop" size={sizes.icon.large} color={c.inkMuted} />

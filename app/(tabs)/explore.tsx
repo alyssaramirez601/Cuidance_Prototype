@@ -18,6 +18,7 @@ import { exploreArt, exploreCopy, productsCopy } from '@/data/exploreCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileData } from '@/hooks/useProfileData';
 import { productImage, productsFor } from '@/lib/explore';
+import { sortProducts } from '@/lib/fit';
 import { pickedAreas } from '@/lib/quizFlow';
 
 // Prototype screen 08. Searching shows results right here, grouped by products, ingredients and articles
@@ -88,7 +89,7 @@ function ExploreContent({ userId }: { userId: string }) {
 
   const answers = state.status === 'ready' ? state.data.answers : {};
   const areas = pickedAreas(answers);
-  const forYou = productsFor({ areas: pickedAreas(answers) }).slice(0, 8);
+  const forYou = sortProducts(productsFor({ areas: pickedAreas(answers) }), 'fit', answers).slice(0, 8);
   const searching = query.trim().length > 0;
 
   // Every category as a two-column grid of tiles. The four with painted tiles in the design use them;
@@ -143,7 +144,7 @@ function ExploreContent({ userId }: { userId: string }) {
       </View>
 
       <View style={styles.hero}>
-        <Image source={look.hero} style={styles.heroArt} contentFit="cover" accessible={false} />
+        <Image source={look.hero} style={styles.heroArt} contentFit="cover" accessible={false} accessibilityLabel="" />
         <View style={styles.heroText}>
           <Text style={styles.eyebrow}>{exploreCopy.eyebrow}</Text>
           <Text style={styles.heroTitle} accessibilityRole="header">
@@ -200,7 +201,7 @@ function ExploreContent({ userId }: { userId: string }) {
             <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
             {rowWidth ? (
             <View style={[styles.forYou, forYouBox(rowWidth)]}>
-              <Image source={look.forYou} style={styles.forYouArt} contentFit="cover" accessible={false} />
+              <Image source={look.forYou} style={styles.forYouArt} contentFit="cover" accessible={false} accessibilityLabel="" />
               <View style={[styles.forYouCard, forYouCardBox(rowWidth)]}>
                 <View style={styles.forYouText}>
                   <Text style={styles.eyebrowLarge}>{exploreCopy.forYouEyebrow}</Text>
@@ -228,7 +229,7 @@ function ExploreContent({ userId }: { userId: string }) {
               {shortcuts.map((sc) => (
                 <Pressable key={sc.key} onPress={sc.go} accessibilityRole="button" accessibilityLabel={sc.label} style={styles.circleItem}>
                   <View style={[styles.circle, { boxShadow: g.shadowLift }]}>
-                    <Image source={sc.image} style={sc.scene ? StyleSheet.absoluteFill : styles.circleArt} contentFit={sc.scene ? 'cover' : 'contain'} accessible={false} />
+                    <Image source={sc.image} style={sc.scene ? StyleSheet.absoluteFill : styles.circleArt} contentFit={sc.scene ? 'cover' : 'contain'} accessible={false} accessibilityLabel="" />
                   </View>
                   <Text style={styles.circleLabel} numberOfLines={2}>
                     {sc.label}
@@ -254,10 +255,10 @@ function ExploreContent({ userId }: { userId: string }) {
                     style={({ pressed }) => [{ width: gridWidth / 2, height: gridWidth / 2 / TILE_RATIO }, pressed && styles.tilePressed]}
                   >
                     {painted ? (
-                      <Image source={painted} style={styles.fill} contentFit="cover" accessible={false} />
+                      <Image source={painted} style={styles.fill} contentFit="cover" accessible={false} accessibilityLabel="" />
                     ) : (
                       <View style={styles.paperTile}>
-                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} />
+                        <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
                       </View>
                     )}
                     <Text style={styles.tileLabel}>{tile.label}</Text>
@@ -331,8 +332,8 @@ const useStyles = makeStyles((c, g) => {
   },
   eyebrow: {
     fontFamily: fontFamily.bodySemiBold,
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: dark ? '#E3A27C' : c.highlight,

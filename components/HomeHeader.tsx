@@ -60,7 +60,7 @@ export function HomeHeader({ greeting, name, onProfilePress, onNotificationsPres
         {/* A long name keeps the full width, so the art steps aside rather than squeeze the words */}
         {accentArt && !longWord ? (
           <View style={styles.accent} accessible={false}>
-            <Image source={accentArt} style={styles.accentArt} contentFit="cover" accessible={false} />
+            <Image source={accentArt} style={styles.accentArt} contentFit="cover" accessible={false} accessibilityLabel="" />
           </View>
         ) : null}
       </View>

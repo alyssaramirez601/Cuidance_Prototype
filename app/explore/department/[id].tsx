@@ -70,10 +70,10 @@ export default function DepartmentScreen() {
       <Appear>
         <Pressable onPress={() => open({})} accessibilityRole="button" accessibilityLabel={departmentCopy.shopAll(department.label)} style={styles.hero}>
           {art ? (
-            <Image source={art} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+            <Image source={art} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} accessibilityLabel="" />
           ) : (
             <View style={styles.paper}>
-              <Image source={exploreArt[department.id]} style={styles.paperArt} contentFit="contain" contentPosition="right bottom" accessible={false} />
+              <Image source={exploreArt[department.id]} style={styles.paperArt} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
             </View>
           )}
           <View style={styles.heroText}>

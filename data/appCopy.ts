@@ -104,6 +104,7 @@ export const resultLabels = {
   viewInSaved: 'View in Saved',
   continueHome: 'Continue to Home',
   save: 'Save result',
+  alreadySaved: 'Saved',
   saving: 'Saving',
   change: 'Change my answers',
   startOver: 'Start over',
@@ -188,6 +189,9 @@ export const savedCopy = {
     { key: 'boards', label: 'Boards' },
   ],
   guidanceIntro: 'Saved results and explainers you want to return to.',
+  // Dec 1 audit: one line per tab, so the four tabs explain themselves
+  productsIntro: 'Products you want to look at again. Saving one doesn’t mean you own it.',
+  ownedIntro: 'Products you already use. Note how each one works for you.',
   resultLine: (date: string) => `Result · saved ${date}`,
   savedTag: 'Saved',
   emptyTitle: 'Nothing saved yet',

@@ -9,7 +9,7 @@ export function ArtTile({ art }: { art: ImageSource | number }) {
   const styles = useStyles();
   return (
     <View style={styles.tile}>
-      <Image source={art} style={styles.image} contentFit="contain" accessible={false} />
+      <Image source={art} style={styles.image} contentFit="contain" accessible={false} accessibilityLabel="" />
     </View>
   );
 }

@@ -31,7 +31,7 @@ export function SearchBar({ fill, showIcons = true }: SearchBarProps) {
         <Text style={styles.placeholder} numberOfLines={1}>
           Search products, ingredients, topics
         </Text>
-        <Pressable onPress={() => router.push('/explore/scan')} accessibilityRole="button" accessibilityLabel="Scan a product" hitSlop={8}>
+        <Pressable onPress={() => router.push('/explore/scan')} accessibilityRole="button" accessibilityLabel="Scan a product" hitSlop={space[12]}>
           <Icon name="scan" size={sizes.icon.medium} color={c.brand} />
         </Pressable>
       </Pressable>

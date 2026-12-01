@@ -54,6 +54,7 @@ function AnswerCard({ label, onPress, indicator, state = 'default' }: AnswerOpti
       accessibilityRole={isRadio ? 'radio' : 'checkbox'}
       accessibilityLabel={label}
       accessibilityState={isRadio ? { selected: isSelected, disabled: isDisabled } : { checked: isSelected, disabled: isDisabled }}
+      aria-checked={isSelected}
     >
       {({ pressed }) => {
         const look = looks(c)[state === 'default' && pressed ? 'pressed' : state];
@@ -97,6 +98,7 @@ function AnswerPill({ label, onPress, indicator, state = 'default' }: AnswerOpti
       accessibilityRole={isRadio ? 'radio' : 'checkbox'}
       accessibilityLabel={label}
       accessibilityState={isRadio ? { selected: isSelected, disabled: isDisabled } : { checked: isSelected, disabled: isDisabled }}
+      aria-checked={isSelected}
     >
       {({ pressed }) => (
         <Animated.View
@@ -149,6 +151,7 @@ function AnswerRow({ label, onPress, indicator, state = 'default', letter }: Ans
       accessibilityRole={isRadio ? 'radio' : 'checkbox'}
       accessibilityLabel={label}
       accessibilityState={isRadio ? { selected: isSelected, disabled: isDisabled } : { checked: isSelected, disabled: isDisabled }}
+      aria-checked={isSelected}
     >
       {({ pressed }) => (
         <View style={[styles.line, isSelected ? styles.lineSelected : pressed ? styles.linePressed : null]}>

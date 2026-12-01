@@ -17,7 +17,7 @@ export function ProductThumb({ product }: { product: Product }) {
         source={image.source}
         style={image.kind === 'scene' ? StyleSheet.absoluteFill : styles.arch}
         contentFit={image.kind === 'scene' ? 'cover' : 'contain'}
-        accessible={false}
+        accessible={false} accessibilityLabel=""
       />
     </View>
   );

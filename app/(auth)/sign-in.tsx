@@ -66,7 +66,7 @@ export default function SignInScreen() {
     <Screen compact bleedBottom background={g.welcomePage}>
       {/* Dec 1 design: the Welcome collage at the top, with Back on it */}
       <View style={styles.hero}>
-        <Image source={heroArt[scheme]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
+        <Image source={heroArt[scheme]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} accessibilityLabel="" />
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           accessibilityRole="button"
@@ -149,7 +149,7 @@ export default function SignInScreen() {
       </Pressable>
 
       {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
-      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} />
+      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} accessibilityLabel="" />
     </Screen>
   );
 }

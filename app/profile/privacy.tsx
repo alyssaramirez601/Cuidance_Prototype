@@ -51,7 +51,7 @@ function PrivacyContent({ userId }: { userId: string }) {
           <Icon name="shield" size={sizes.icon.large} color={c.brand} />
         </View>
         <Text style={styles.bannerText}>{privacyCopy.intro}</Text>
-        <Image source={profileArt.privacy} style={styles.bannerArt} contentFit="contain" accessible={false} />
+        <Image source={profileArt.privacy} style={styles.bannerArt} contentFit="contain" accessible={false} accessibilityLabel="" />
       </View>
 
       <View style={[styles.card, { boxShadow: g.shadowLift }]}>

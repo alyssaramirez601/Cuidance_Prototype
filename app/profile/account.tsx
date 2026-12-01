@@ -94,7 +94,7 @@ function AccountContent({ userId, email }: { userId: string; email: string }) {
               autoComplete="name"
               textContentType="name"
             />
-            <TextInput label={accountCopy.email} value={email} state="disabled" />
+            <TextInput label={accountCopy.email} value={email} readOnly />
           </View>
 
 

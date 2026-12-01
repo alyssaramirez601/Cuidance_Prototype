@@ -32,7 +32,7 @@ export default function EducationScreen() {
   return (
     <Screen>
       <PageHeader title={educationCopy.title} backTo="/explore" />
-      <TextInput label={educationCopy.intro} value={query} onChangeText={setQuery} returnKeyType="search" />
+      <TextInput label={educationCopy.intro} placeholder={educationCopy.searchPlaceholder} value={query} onChangeText={setQuery} returnKeyType="search" />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chipRow}>
         {educationCopy.kinds.map((k) => (
@@ -48,7 +48,7 @@ export default function EducationScreen() {
           accessibilityLabel={`${educationCopy.featured}: ${list[0].title}`}
           style={[styles.featured, { boxShadow: g.shadowPaper }]}
         >
-          <Image source={articleArt(list[0].id)} style={styles.featuredArt} contentFit="cover" accessible={false} />
+          <Image source={articleArt(list[0].id)} style={styles.featuredArt} contentFit="cover" accessible={false} accessibilityLabel="" />
           <View style={styles.featuredText}>
             <Text style={styles.featuredEyebrow}>{educationCopy.featured}</Text>
             <Text style={styles.featuredTitle}>{list[0].title}</Text>

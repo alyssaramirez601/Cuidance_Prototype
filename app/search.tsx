@@ -84,7 +84,7 @@ export default function SearchScreen() {
                   const img = productImage(p);
                   return (
                     <Pressable key={p.id} onPress={() => router.push(`/explore/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={`${p.brand} ${p.name}`} style={[styles.thumb, { boxShadow: g.shadowLift }]}>
-                      <Image source={img.source} style={img.kind === 'scene' ? StyleSheet.absoluteFill : styles.thumbArt} contentFit={img.kind === 'scene' ? 'cover' : 'contain'} accessible={false} />
+                      <Image source={img.source} style={img.kind === 'scene' ? StyleSheet.absoluteFill : styles.thumbArt} contentFit={img.kind === 'scene' ? 'cover' : 'contain'} accessible={false} accessibilityLabel="" />
                     </Pressable>
                   );
                 })}

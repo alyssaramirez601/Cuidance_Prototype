@@ -51,7 +51,7 @@ export default function PartnerCollectionScreen() {
         </View>
         <View style={styles.heroArt}>
           {items.slice(0, 2).map((product, i) => (
-            <Image key={product.id} source={product.image} style={[styles.heroImage, i === 1 && styles.heroImageBack]} contentFit="cover" accessible={false} />
+            <Image key={product.id} source={product.image} style={[styles.heroImage, i === 1 && styles.heroImageBack]} contentFit="cover" accessible={false} accessibilityLabel="" />
           ))}
         </View>
       </View>

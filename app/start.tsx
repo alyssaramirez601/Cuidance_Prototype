@@ -45,7 +45,7 @@ function StartContent() {
     <Screen compact>
       {/* Dec 1 blend: the art sits in a Warm Care block with one big curved corner, like the collage pages */}
       <View style={[styles.heroWrap, { boxShadow: g.shadowPaper }]}>
-        <Image source={hero} style={styles.hero} contentFit="cover" contentPosition="bottom" accessible={false} />
+        <Image source={hero} style={styles.hero} contentFit="cover" contentPosition="bottom" accessible={false} accessibilityLabel="" />
       </View>
 
       <Appear style={styles.text}>

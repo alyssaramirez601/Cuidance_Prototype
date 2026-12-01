@@ -19,7 +19,7 @@ export function ProductCard({ name, brand, fitLabel, onPress, image }: ProductCa
   return (
     <View style={styles.card}>
       <View style={styles.image}>
-        {image ? <Image source={image} style={styles.imageFill} contentFit="contain" accessible={false} /> : null}
+        {image ? <Image source={image} style={styles.imageFill} contentFit="contain" accessible={false} accessibilityLabel="" /> : null}
       </View>
       <View style={styles.text}>
         {brand ? <Text style={styles.brand}>{brand}</Text> : null}

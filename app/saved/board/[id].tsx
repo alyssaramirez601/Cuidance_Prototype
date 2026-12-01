@@ -88,12 +88,12 @@ function BoardContent({ userId }: { userId: string }) {
       {/* Dec 1 blend: a cover block made from the first pins, like a Sephora list header */}
       <View style={[styles.coverBlock, { boxShadow: g.shadowPaper }]}>
         <View style={[styles.coverCell, styles.coverLead]}>
-          {pins[0] ? <Image source={pins[0].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+          {pins[0] ? <Image source={pins[0].view.image} style={styles.coverImage} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
         </View>
         <View style={styles.coverSide}>
           {[1, 2].map((n) => (
             <View key={n} style={styles.coverCell}>
-              {pins[n] ? <Image source={pins[n].view.image} style={styles.coverImage} contentFit="cover" accessible={false} /> : null}
+              {pins[n] ? <Image source={pins[n].view.image} style={styles.coverImage} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
             </View>
           ))}
         </View>
@@ -118,7 +118,7 @@ function BoardContent({ userId }: { userId: string }) {
                       source={view.image}
                       style={[styles.pinImage, { aspectRatio: view.square ? 1 : 3 / 4 }]}
                       contentFit="cover"
-                      accessible={false}
+                      accessible={false} accessibilityLabel=""
                     />
                     <Text style={styles.pinTitle} numberOfLines={2}>
                       {view.title || savedCopy.resultPin}

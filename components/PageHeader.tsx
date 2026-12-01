@@ -35,7 +35,7 @@ export function PageHeader({ title, intro, art, backTo = '/profile' }: PageHeade
     <View style={styles.header}>
       {/* Opened from a link or a refresh there's nothing to go back to, so it returns to backTo */}
       <NavHeader backLabel={typeof backTo === 'string' ? BACK_LABELS[backTo] ?? 'Back' : 'Back'} backTo={backTo} />
-      {art ? <Image source={art} style={styles.art} contentFit="contain" accessible={false} /> : null}
+      {art ? <Image source={art} style={styles.art} contentFit="contain" accessible={false} accessibilityLabel="" /> : null}
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>

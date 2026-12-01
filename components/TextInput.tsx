@@ -21,6 +21,8 @@ type TextInputProps = Omit<NativeProps, 'style' | 'secureTextEntry' | 'editable'
   error?: string;
   helper?: string;
   isPassword?: boolean;
+  // Shown but not editable, like the account email. Stays readable, unlike disabled, because people need to read it
+  readOnly?: boolean;
 };
 
 export function TextInput({
@@ -29,6 +31,7 @@ export function TextInput({
   error,
   helper,
   isPassword = false,
+  readOnly = false,
   onFocus,
   onBlur,
   ...inputProps
@@ -49,12 +52,15 @@ export function TextInput({
     <View style={styles.field}>
       <Text style={[styles.label, { color: isDisabled ? c.disabledInk : c.ink }]}>{label}</Text>
       <View
-        style={[styles.inputBox, { borderColor, borderWidth, backgroundColor: isDisabled ? c.disabledSurface : c.surface }]}
+        style={[
+          styles.inputBox,
+          { borderColor, borderWidth, backgroundColor: isDisabled || readOnly ? c.disabledSurface : c.surface },
+        ]}
       >
         <NativeTextInput
           {...inputProps}
-          editable={!isDisabled}
-          style={[styles.input, { color: isDisabled ? c.disabledInk : c.ink }]}
+          editable={!isDisabled && !readOnly}
+          style={[styles.input, { color: isDisabled ? c.disabledInk : readOnly ? c.inkMuted : c.ink }]}
           accessibilityLabel={label}
           placeholderTextColor={c.inkMuted}
           secureTextEntry={isHidden}

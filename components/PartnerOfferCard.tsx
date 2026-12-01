@@ -26,7 +26,7 @@ export function PartnerOfferCard({ eyebrow, label = 'partner', title, meta, imag
   const styles = useStyles();
   return (
     <View style={styles.card}>
-      <Image source={image} style={styles.art} contentFit="cover" accessible={false} />
+      <Image source={image} style={styles.art} contentFit="cover" accessible={false} accessibilityLabel="" />
       <View style={styles.body}>
         <View style={styles.labels}>
           <DisclosureLabel type={label} />

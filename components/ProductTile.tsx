@@ -44,7 +44,7 @@ export function ProductTile({ product, onPress, fits = false, info, width }: Pro
             source={image.source}
             style={image.kind === 'scene' ? StyleSheet.absoluteFill : styles.arch}
             contentFit={image.kind === 'scene' ? 'cover' : 'contain'}
-            accessible={false}
+            accessible={false} accessibilityLabel=""
           />
         </View>
         <View style={styles.text}>

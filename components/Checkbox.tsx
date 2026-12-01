@@ -37,6 +37,7 @@ export function Checkbox({ label, onPress, state = 'unchecked', error, linkText,
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked: state === 'checked', disabled: isDisabled }}
+      aria-checked={state === 'checked'}
       style={styles.row}
     >
       <View style={[styles.box, { backgroundColor: look.fill, borderColor: look.border, borderWidth: look.borderWidth }]}>
