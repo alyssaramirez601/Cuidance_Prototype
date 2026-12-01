@@ -1,6 +1,8 @@
 // Shade lists for complexion products, copied from each brand's own site on Dec 1, 2026 (Alyssa asked for
 // shades on complexion products). The Admin Web's Product Library doesn't hold shades yet, so they live
 // here until Esme adds a shades field (see docs/handoff/2026-12-01-admin-additions.md).
+// MAC and essence (Alyssa sent the pages, Dec 1) list shades lightest to deepest, so depth comes from each
+// shade's place in the brand's list. MAC's letters: C golden, NC neutral golden, N neutral, NW neutral rosy.
 // "depth" is 1 to 10 on the Monk Skin Tone Scale and only picks the swatch dot, which is approximate.
 // Lists run from the deepest family to the lightest, so light skin is never the default (CLAUDE.md, Every skin tone).
 
@@ -623,6 +625,491 @@ export const productShades: Record<string, ShadeList> = {
             "name": "Smolder",
             "undertone": "Cool (for fair skin)",
             "depth": 3
+          }
+        ]
+      }
+    ]
+  },
+  "mac-studio-fix-fluid": {
+    "source": "https://www.maccosmetics.com/products/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control",
+    "families": [
+      {
+        "family": "Deep to rich",
+        "shades": [
+          {
+            "name": "NW65",
+            "undertone": "Neutral rosy",
+            "depth": 10
+          },
+          {
+            "name": "NC65",
+            "undertone": "Neutral golden",
+            "depth": 10
+          },
+          {
+            "name": "NC63",
+            "undertone": "Neutral golden",
+            "depth": 10
+          },
+          {
+            "name": "NW60",
+            "undertone": "Neutral rosy",
+            "depth": 10
+          },
+          {
+            "name": "NW58",
+            "undertone": "Neutral rosy",
+            "depth": 10
+          },
+          {
+            "name": "NW57",
+            "undertone": "Neutral rosy",
+            "depth": 10
+          },
+          {
+            "name": "NW55",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NW53",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NW50",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NC60",
+            "undertone": "Neutral golden",
+            "depth": 9
+          },
+          {
+            "name": "NW48",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NW47",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NW46",
+            "undertone": "Neutral rosy",
+            "depth": 9
+          },
+          {
+            "name": "NW45",
+            "undertone": "Neutral rosy",
+            "depth": 8
+          },
+          {
+            "name": "NW44",
+            "undertone": "Neutral rosy",
+            "depth": 8
+          },
+          {
+            "name": "NC58",
+            "undertone": "Neutral golden",
+            "depth": 8
+          }
+        ]
+      },
+      {
+        "family": "Medium to tan",
+        "shades": [
+          {
+            "name": "NC55",
+            "undertone": "Neutral golden",
+            "depth": 8
+          },
+          {
+            "name": "C55",
+            "undertone": "Golden",
+            "depth": 8
+          },
+          {
+            "name": "NC50",
+            "undertone": "Neutral golden",
+            "depth": 8
+          },
+          {
+            "name": "NW43",
+            "undertone": "Neutral rosy",
+            "depth": 8
+          },
+          {
+            "name": "NC47",
+            "undertone": "Neutral golden",
+            "depth": 7
+          },
+          {
+            "name": "NC46",
+            "undertone": "Neutral golden",
+            "depth": 7
+          },
+          {
+            "name": "NC45.5",
+            "undertone": "Neutral golden",
+            "depth": 7
+          },
+          {
+            "name": "C8",
+            "undertone": "Golden",
+            "depth": 7
+          },
+          {
+            "name": "NC45",
+            "undertone": "Neutral golden",
+            "depth": 7
+          },
+          {
+            "name": "NC44",
+            "undertone": "Neutral golden",
+            "depth": 7
+          },
+          {
+            "name": "NW40",
+            "undertone": "Neutral rosy",
+            "depth": 6
+          },
+          {
+            "name": "NW35",
+            "undertone": "Neutral rosy",
+            "depth": 6
+          },
+          {
+            "name": "NW33",
+            "undertone": "Neutral rosy",
+            "depth": 6
+          },
+          {
+            "name": "NW30",
+            "undertone": "Neutral rosy",
+            "depth": 6
+          },
+          {
+            "name": "NC42",
+            "undertone": "Neutral golden",
+            "depth": 6
+          },
+          {
+            "name": "NC40",
+            "undertone": "Neutral golden",
+            "depth": 6
+          },
+          {
+            "name": "C5",
+            "undertone": "Golden",
+            "depth": 6
+          }
+        ]
+      },
+      {
+        "family": "Light to medium",
+        "shades": [
+          {
+            "name": "NC38",
+            "undertone": "Neutral golden",
+            "depth": 5
+          },
+          {
+            "name": "NC35",
+            "undertone": "Neutral golden",
+            "depth": 5
+          },
+          {
+            "name": "NC37",
+            "undertone": "Neutral golden",
+            "depth": 5
+          },
+          {
+            "name": "NW25",
+            "undertone": "Neutral rosy",
+            "depth": 5
+          },
+          {
+            "name": "C45",
+            "undertone": "Golden",
+            "depth": 5
+          },
+          {
+            "name": "NC30",
+            "undertone": "Neutral golden",
+            "depth": 5
+          },
+          {
+            "name": "NC27",
+            "undertone": "Neutral golden",
+            "depth": 5
+          },
+          {
+            "name": "C4.5",
+            "undertone": "Golden",
+            "depth": 4
+          },
+          {
+            "name": "C3.5",
+            "undertone": "Golden",
+            "depth": 4
+          },
+          {
+            "name": "NW22",
+            "undertone": "Neutral rosy",
+            "depth": 4
+          },
+          {
+            "name": "NC25",
+            "undertone": "Neutral golden",
+            "depth": 4
+          },
+          {
+            "name": "NW18",
+            "undertone": "Neutral rosy",
+            "depth": 4
+          },
+          {
+            "name": "C4",
+            "undertone": "Golden",
+            "depth": 4
+          },
+          {
+            "name": "NW20",
+            "undertone": "Neutral rosy",
+            "depth": 3
+          },
+          {
+            "name": "N6.5",
+            "undertone": "Neutral",
+            "depth": 3
+          },
+          {
+            "name": "C40",
+            "undertone": "Golden",
+            "depth": 3
+          },
+          {
+            "name": "NC20",
+            "undertone": "Neutral golden",
+            "depth": 3
+          }
+        ]
+      },
+      {
+        "family": "Fair to light",
+        "shades": [
+          {
+            "name": "NW15",
+            "undertone": "Neutral rosy",
+            "depth": 3
+          },
+          {
+            "name": "NC18",
+            "undertone": "Neutral golden",
+            "depth": 3
+          },
+          {
+            "name": "N6",
+            "undertone": "Neutral",
+            "depth": 3
+          },
+          {
+            "name": "N5",
+            "undertone": "Neutral",
+            "depth": 2
+          },
+          {
+            "name": "NC17",
+            "undertone": "Neutral golden",
+            "depth": 2
+          },
+          {
+            "name": "NC16",
+            "undertone": "Neutral golden",
+            "depth": 2
+          },
+          {
+            "name": "N4.75",
+            "undertone": "Neutral",
+            "depth": 2
+          },
+          {
+            "name": "NC15",
+            "undertone": "Neutral golden",
+            "depth": 2
+          },
+          {
+            "name": "N4.5",
+            "undertone": "Neutral",
+            "depth": 2
+          },
+          {
+            "name": "NW13",
+            "undertone": "Neutral rosy",
+            "depth": 2
+          },
+          {
+            "name": "NC13",
+            "undertone": "Neutral golden",
+            "depth": 1
+          },
+          {
+            "name": "N4",
+            "undertone": "Neutral",
+            "depth": 1
+          },
+          {
+            "name": "NC12",
+            "undertone": "Neutral golden",
+            "depth": 1
+          },
+          {
+            "name": "NW10",
+            "undertone": "Neutral rosy",
+            "depth": 1
+          },
+          {
+            "name": "NC5",
+            "undertone": "Neutral golden",
+            "depth": 1
+          },
+          {
+            "name": "NC10",
+            "undertone": "Neutral golden",
+            "depth": 1
+          },
+          {
+            "name": "NW5",
+            "undertone": "Neutral rosy",
+            "depth": 1
+          }
+        ]
+      }
+    ]
+  },
+  "essence-silky-blur-concealer": {
+    "source": "https://essencemakeup.com/products/silky-blur-hydrating-longwear-concealer",
+    "families": [
+      {
+        "family": "Deep to rich",
+        "shades": [
+          {
+            "name": "340",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 10
+          },
+          {
+            "name": "310",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 10
+          },
+          {
+            "name": "280",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 9
+          },
+          {
+            "name": "240",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 9
+          },
+          {
+            "name": "230",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 8
+          }
+        ]
+      },
+      {
+        "family": "Medium to tan",
+        "shades": [
+          {
+            "name": "210",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 8
+          },
+          {
+            "name": "200",
+            "undertone": "Cool rosy",
+            "depth": 7
+          },
+          {
+            "name": "190",
+            "undertone": "Rosy peach",
+            "depth": 7
+          },
+          {
+            "name": "180",
+            "undertone": "Neutral",
+            "depth": 6
+          },
+          {
+            "name": "170",
+            "undertone": "Rosy peach",
+            "depth": 6
+          }
+        ]
+      },
+      {
+        "family": "Light to medium",
+        "shades": [
+          {
+            "name": "160",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 5
+          },
+          {
+            "name": "150",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 5
+          },
+          {
+            "name": "130",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 4
+          },
+          {
+            "name": "120",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 4
+          },
+          {
+            "name": "100",
+            "undertone": "Cool, neutral",
+            "depth": 3
+          }
+        ]
+      },
+      {
+        "family": "Fair to light",
+        "shades": [
+          {
+            "name": "090",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 3
+          },
+          {
+            "name": "080",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 2
+          },
+          {
+            "name": "070",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 2
+          },
+          {
+            "name": "050",
+            "undertone": "Neutral",
+            "depth": 1
+          },
+          {
+            "name": "020",
+            "undertone": "Undertone not listed by the brand",
+            "depth": 1
           }
         ]
       }
