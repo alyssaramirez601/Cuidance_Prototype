@@ -125,16 +125,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
           <Icon name="back" size={sizes.icon.large} color={c.ink} />
           <Text style={styles.saveExitLabel}>Save and exit</Text>
         </Pressable>
-        {/* Help has no content yet, so it shows but stays inactive until the team decides what it opens */}
-        <Pressable
-          disabled
-          accessibilityRole="button"
-          accessibilityLabel="Help"
-          accessibilityState={{ disabled: true }}
-          style={styles.topButton}
-        >
-          <Text style={[styles.topLabel, styles.topLabelInactive]}>Help</Text>
-        </Pressable>
+        {/* Help was a grey button that did nothing on every question, so it's gone until it has content (Dec 1) */}
       </View>
 
       <View style={styles.progressRow}>
@@ -177,11 +168,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  topButton: {
-    minHeight: layout.minTouchTarget,
-    minWidth: layout.minTouchTarget,
-    justifyContent: 'center',
-  },
   saveExit: {
     minHeight: layout.minTouchTarget,
     flexDirection: 'row',
@@ -198,13 +184,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     height: FOOTER_ART_HEIGHT,
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-  },
-  topLabel: {
-    ...type.label,
-    color: c.accent,
-  },
-  topLabelInactive: {
-    color: c.disabledInk,
   },
   header: {
     gap: space[4],

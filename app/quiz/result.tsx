@@ -111,6 +111,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
   const [saved, setSaved] = useState(false);
   // Saving opens a confirmation with a way to Saved, instead of leaving people on a checkmark
   const [showSaved, setShowSaved] = useState(false);
+  const [showKey, setShowKey] = useState(false);
   const [actionError, setActionError] = useState('');
   const [isClearing, setIsClearing] = useState(false);
   // Three or more areas get one tab each instead of stacked reports
@@ -221,20 +222,12 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       ) : null}
 
       {usedEvidence.length ? (
-        // Up top, so the dots make sense the first time someone sees them
-        <View style={styles.keyBox} accessibilityRole="summary">
-          <Text style={styles.label}>{resultLabels.evidenceKeyTitle}</Text>
-          <Text style={styles.helper}>{evidenceIntro}</Text>
-          {usedEvidence.map((label) => (
-            <View key={label} style={styles.keyRow}>
-              <EvidenceDots evidence={label} />
-              <Text style={[styles.body, styles.flex]}>
-                <Text style={styles.label}>{evidenceKey[label].title}: </Text>
-                {evidenceKey[label].meaning}
-              </Text>
-            </View>
-          ))}
-        </View>
+        // Dec 1 audit: the full key used to sit here and pushed Start here down the page. Now it's one
+        // tap away, right above the first dots, so the guidance comes first
+        <Pressable onPress={() => setShowKey(true)} accessibilityRole="button" accessibilityLabel={resultLabels.evidenceKeyTitle} style={styles.keyLink}>
+          <Icon name="info" size={sizes.icon.small} color={c.accent} />
+          <Text style={styles.link}>{resultLabels.evidenceKeyTitle}</Text>
+        </Pressable>
       ) : null}
 
       {result.startHere.length ? (
@@ -252,7 +245,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
                 <Text style={styles.startNumberText}>{index + 1}</Text>
               </View>
               <View style={styles.flex}>
-                <Text style={styles.label}>{point.text}</Text>
+                <Text style={styles.body}>{point.text}</Text>
                 {point.evidence ? (
                   <View style={styles.startDots}>
                     <EvidenceDots evidence={point.evidence} />
@@ -411,6 +404,19 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
 
       <Sheet visible={sheet !== null} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>
         {sheet ? <SheetBody content={sheet} /> : null}
+      </Sheet>
+
+      <Sheet visible={showKey} title={resultLabels.evidenceKeyTitle} onClose={() => setShowKey(false)}>
+        <Text style={styles.helper}>{evidenceIntro}</Text>
+        {usedEvidence.map((label) => (
+          <View key={label} style={styles.keyRow}>
+            <EvidenceDots evidence={label} />
+            <Text style={[styles.body, styles.flex]}>
+              <Text style={styles.label}>{evidenceKey[label].title}: </Text>
+              {evidenceKey[label].meaning}
+            </Text>
+          </View>
+        ))}
       </Sheet>
 
       <Sheet visible={showSaved} title={resultLabels.savedTitle} onClose={() => setShowSaved(false)}>
@@ -707,14 +713,13 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     alignItems: 'center',
     gap: space[12],
   },
-  keyBox: {
+  keyLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: space[8],
-    marginTop: space[24],
-    padding: layout.insideComponent,
-    borderRadius: radius.medium,
-    borderWidth: stroke.default,
-    borderColor: c.border,
-    backgroundColor: c.surface,
+    minHeight: layout.minTouchTarget,
+    marginTop: space[16],
   },
   tabs: {
     flexDirection: 'row',
