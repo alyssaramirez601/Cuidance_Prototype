@@ -129,6 +129,7 @@ function ProductsContent({ userId }: { userId: string }) {
         forYou && !areas.length ? null : <Text style={styles.empty}>{productsCopy.categoryEmpty}</Text>
       ) : (
         <>
+          {/* The sort menu floats over the products instead of pushing them down (Alyssa, Dec 1) */}
           <View style={styles.countRow}>
             <Text style={styles.count}>{productsCopy.count(shown.length)}</Text>
             <Pressable
@@ -145,28 +146,28 @@ function ProductsContent({ userId }: { userId: string }) {
                 <Icon name="chevron" size={sizes.icon.small} color={c.ink} />
               </View>
             </Pressable>
+            {sortOpen ? (
+              // A small dropdown under the sort button: Relevant, Best fit, All
+              <View style={[styles.menu, { boxShadow: g.shadowLift }]} accessibilityRole="menu" accessibilityLabel={productsCopy.sortMenu}>
+                {(['relevant', 'fit', 'all'] as const).map((key) => (
+                  <Pressable
+                    key={key}
+                    onPress={() => {
+                      router.setParams({ sort: key === 'relevant' ? undefined : key });
+                      setSortOpen(false);
+                    }}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ selected: sort === key }}
+                    accessibilityLabel={productsCopy.sorts[key]}
+                    style={styles.menuItem}
+                  >
+                    <Text style={[styles.menuText, sort === key && styles.menuTextOn]}>{productsCopy.sorts[key]}</Text>
+                    {sort === key ? <Icon name="check" size={sizes.icon.medium} color={c.selected} /> : null}
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
           </View>
-          {sortOpen ? (
-            // A small dropdown under the sort button: Relevant, Best fit, All
-            <View style={[styles.menu, { boxShadow: g.shadowLift }]} accessibilityRole="menu" accessibilityLabel={productsCopy.sortMenu}>
-              {(['relevant', 'fit', 'all'] as const).map((key) => (
-                <Pressable
-                  key={key}
-                  onPress={() => {
-                    router.setParams({ sort: key === 'relevant' ? undefined : key });
-                    setSortOpen(false);
-                  }}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ selected: sort === key }}
-                  accessibilityLabel={productsCopy.sorts[key]}
-                  style={styles.menuItem}
-                >
-                  <Text style={[styles.menuText, sort === key && styles.menuTextOn]}>{productsCopy.sorts[key]}</Text>
-                  {sort === key ? <Icon name="check" size={sizes.icon.medium} color={c.selected} /> : null}
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
           <View style={styles.grid}>
             {shown.map((product) => (
               <View key={product.id} style={styles.cell}>
@@ -206,6 +207,8 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.inkMuted,
   },
   countRow: {
+    zIndex: 10,
+    elevation: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -232,9 +235,12 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     transform: [{ rotate: '-90deg' }],
   },
   menu: {
-    alignSelf: 'flex-end',
+    position: 'absolute',
+    top: '100%',
+    right: 0,
+    zIndex: 10,
+    elevation: 10,
     minWidth: space[48] * 4,
-    marginTop: -space[8],
     paddingVertical: space[4],
     borderRadius: radius.medium,
     backgroundColor: c.surface,

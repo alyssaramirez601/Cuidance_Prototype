@@ -13,7 +13,6 @@ import { makeStyles, useTheme } from '@/hooks/useTheme';
 import { findDepartment } from '@/data/categories';
 import { articles } from '@/data/education';
 import { departmentCopy, exploreArt } from '@/data/exploreCopy';
-import { countFor } from '@/lib/explore';
 
 // "How to read a product label" fits every department, so it's always offered
 const LABEL_GUIDE = 'read-a-label';
@@ -58,7 +57,6 @@ export default function DepartmentScreen() {
     router.push({ pathname: '/explore/products', params: { department: department.id, ...params } });
   const art = painted[scheme][department.id];
   const guides = articles.filter((a) => a.area === department.area).slice(0, 3);
-  const total = countFor({ department: department.id });
 
   return (
     <Screen>
@@ -79,19 +77,19 @@ export default function DepartmentScreen() {
             </View>
           )}
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>{department.label}</Text>
-            <Text style={styles.heroCount}>{departmentCopy.heroCount(total)}</Text>
+            <Text style={[styles.heroTitle, !art && styles.heroTitlePaper]} numberOfLines={3}>
+              {department.label}
+            </Text>
           </View>
         </Pressable>
       </Appear>
 
       <Appear order={1}>
         <ListRow label={departmentCopy.shopAll(department.label)} onPress={() => open({})} />
-        {department.categories.map((cat) => {
-          // Empty categories stay listed so the tree matches the admin, but without a "0 products" line
-          const n = countFor({ department: department.id, category: cat.id });
-          return <ListRow key={cat.id} label={cat.label} detail={n ? departmentCopy.count(n) : undefined} onPress={() => open({ category: cat.id })} />;
-        })}
+        {/* No product counts under the rows (Alyssa, Dec 1) */}
+        {department.categories.map((cat) => (
+          <ListRow key={cat.id} label={cat.label} onPress={() => open({ category: cat.id })} />
+        ))}
       </Appear>
 
       <Appear order={2} style={styles.section}>
@@ -135,11 +133,12 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     width: '44%',
     height: '74%',
   },
+  // Kept to the left half so long names like "Makeup and nails" wrap before they reach the art
   heroText: {
     position: 'absolute',
     left: '8%',
     top: '13%',
-    width: '52%',
+    width: '44%',
     gap: space[4],
   },
   // The painted tiles stay cream in both modes, so their words use Guidance Ink in both
@@ -149,9 +148,9 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     lineHeight: type.heading.lineHeight,
     color: colors.light.ink,
   },
-  heroCount: {
-    ...type.caption,
-    color: colors.light.ink,
+  // The paper card follows the mode, so its title does too (it was unreadable in dark mode)
+  heroTitlePaper: {
+    color: c.ink,
   },
   section: {
     gap: space[8],
