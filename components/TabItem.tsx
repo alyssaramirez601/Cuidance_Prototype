@@ -1,4 +1,5 @@
-import { Animated, Pressable, StyleSheet, Text } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { layout, radius, sizes, space, type } from '@/constants/tokens';
@@ -33,7 +34,8 @@ export function TabItem({ label, icon, onPress, state = 'default' }: TabItemProp
       {/* Floating bar (Nov 25 design): the current tab is a peach pill with its name, the rest are icons */}
       <Animated.View style={[styles.pill, isActive && styles.pillActive, isActive ? popStyle : bounceStyle]}>
         <Icon name={icon} size={sizes.icon.large} color={isActive ? g.navActiveInk : g.navInk} />
-        {isActive ? <Text style={styles.label}>{label}</Text> : null}
+        {/* The floating bar has a fixed height, so its label grows less than body text */}
+        {isActive ? <Text style={styles.label} maxFontSizeMultiplier={1.15}>{label}</Text> : null}
       </Animated.View>
     </Pressable>
   );

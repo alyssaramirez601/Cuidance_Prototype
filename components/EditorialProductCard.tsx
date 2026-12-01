@@ -1,4 +1,5 @@
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { ArtFrame } from '@/components/ArtFrame';
 import { Icon } from '@/components/Icon';

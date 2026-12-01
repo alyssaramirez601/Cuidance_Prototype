@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon } from '@/components/Icon';
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { Icon, type IconName } from '@/components/Icon';

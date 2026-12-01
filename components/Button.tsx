@@ -1,4 +1,5 @@
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { colors, layout, radius, space, stroke, type } from '@/constants/tokens';
 import { type Palette, makeStyles, useColors } from '@/hooks/useTheme';

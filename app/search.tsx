@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, TextInput as RNTextInput, StyleSheet, Text, View } from 'react-native';
+import { Pressable, TextInput as RNTextInput, StyleSheet, View } from 'react-native';
+import { BODY_MAX_SCALE, Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { Icon } from '@/components/Icon';
@@ -43,6 +44,7 @@ export default function SearchScreen() {
         <View style={styles.field}>
           <Icon name="search" size={sizes.icon.medium} color={c.inkMuted} />
           <RNTextInput
+          maxFontSizeMultiplier={BODY_MAX_SCALE}
             autoFocus
             value={query}
             onChangeText={setQuery}

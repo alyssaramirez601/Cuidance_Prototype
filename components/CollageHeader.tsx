@@ -1,6 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { colors, layout, radius, space, type } from '@/constants/tokens';

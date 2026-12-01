@@ -1,5 +1,6 @@
 import { Image, type ImageSource } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';

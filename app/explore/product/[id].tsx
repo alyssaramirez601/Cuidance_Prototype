@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Appear } from '@/components/Appear';
 import { Button } from '@/components/Button';
@@ -22,6 +23,7 @@ import { findCategory, findDepartment } from '@/data/categories';
 import { productCopy } from '@/data/exploreCopy';
 import { areaLabels } from '@/data/appCopy';
 import { useAuth } from '@/hooks/useAuth';
+import { usePrivacyChoices } from '@/hooks/usePrivacyChoices';
 import { useProfileData } from '@/hooks/useProfileData';
 import { findProduct, notedIngredients, productImage, productsFor, storeLinks } from '@/lib/explore';
 import { fitReasons, isFragranceFree, libraryFor, mayFit } from '@/lib/fit';
@@ -60,7 +62,9 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
   const product = findProduct(productId)!;
   const lib = libraryFor(product);
   const { state } = useProfileData(userId ?? '');
-  const answers = state.status === 'ready' ? state.data.answers : {};
+  const { personalize } = usePrivacyChoices(userId);
+  // Personalization off: no May fit tag and no "Why it may fit you"
+  const answers = state.status === 'ready' && personalize ? state.data.answers : {};
   const fits = mayFit(product, answers);
   const [showAll, setShowAll] = useState(false);
   // Remembered on this phone for the Search page's "Recently viewed"

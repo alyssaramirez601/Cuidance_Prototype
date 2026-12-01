@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput as RNTextInput, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, TextInput as RNTextInput, ScrollView, StyleSheet, View } from 'react-native';
+import { ART_TEXT_MAX_SCALE, BODY_MAX_SCALE, SMALL_SHAPE_MAX_SCALE, Text } from '@/components/Text';
 
 import { useNotificationsMenu } from '@/components/NotificationsMenu';
 import { Icon } from '@/components/Icon';
@@ -16,6 +17,7 @@ import { departments, findCategory } from '@/data/categories';
 import { products } from '@/data/products';
 import { exploreArt, exploreCopy, productsCopy } from '@/data/exploreCopy';
 import { useAuth } from '@/hooks/useAuth';
+import { usePrivacyChoices } from '@/hooks/usePrivacyChoices';
 import { useProfileData } from '@/hooks/useProfileData';
 import { productImage, productsFor } from '@/lib/explore';
 import { sortProducts } from '@/lib/fit';
@@ -30,7 +32,8 @@ export default function ExploreScreen() {
 
 // Painted art cut from Alyssa's Nov 25 Explore designs (light and dark), not redrawn. Text, search
 // and buttons sit on top as real, readable controls. Each art file keeps the paper it was painted on,
-// so the page uses that same paper color (g.explorePage) and the edges disappear
+// so the page uses that same paper color (g.explorePage) and the edges disappear. Bath and body, Tools,
+// Ingredients and Education are Alyssa's ChatGPT cards (Dec 1), set in the same frame
 const art = {
   light: {
     logo: require('@/assets/logo/logo-horizontal-green.png'),
@@ -41,6 +44,10 @@ const art = {
       skin: require('@/assets/explore/tile-skin-light.png'),
       hair: require('@/assets/explore/tile-hair-light.png'),
       fragrance: require('@/assets/explore/tile-fragrance-light.png'),
+      body: require('@/assets/explore/tile-body-light.png'),
+      tools: require('@/assets/explore/tile-tools-light.png'),
+      ingredients: require('@/assets/explore/tile-ingredients-light.png'),
+      education: require('@/assets/explore/tile-education-light.png'),
     } as Record<string, number>,
   },
   dark: {
@@ -52,6 +59,10 @@ const art = {
       skin: require('@/assets/explore/tile-skin-dark.png'),
       hair: require('@/assets/explore/tile-hair-dark.png'),
       fragrance: require('@/assets/explore/tile-fragrance-dark.png'),
+      body: require('@/assets/explore/tile-body-dark.png'),
+      tools: require('@/assets/explore/tile-tools-dark.png'),
+      ingredients: require('@/assets/explore/tile-ingredients-dark.png'),
+      education: require('@/assets/explore/tile-education-dark.png'),
     } as Record<string, number>,
   },
 };
@@ -81,6 +92,7 @@ function ExploreContent({ userId }: { userId: string }) {
   const { scheme, g } = useTheme();
   const look = art[scheme];
   const { state } = useProfileData(userId);
+  const { personalize } = usePrivacyChoices(userId);
   const [query, setQuery] = useState('');
   // Measured widths, in points. On iPhone, percentage widths with an aspect ratio collapsed the category
   // tiles and pushed the For you card past the screen edge (Alyssa's Expo Go check, Dec 1)
@@ -146,17 +158,18 @@ function ExploreContent({ userId }: { userId: string }) {
       <View style={styles.hero}>
         <Image source={look.hero} style={styles.heroArt} contentFit="cover" accessible={false} accessibilityLabel="" />
         <View style={styles.heroText}>
-          <Text style={styles.eyebrow}>{exploreCopy.eyebrow}</Text>
-          <Text style={styles.heroTitle} accessibilityRole="header">
+          <Text style={styles.eyebrow} maxFontSizeMultiplier={ART_TEXT_MAX_SCALE}>{exploreCopy.eyebrow}</Text>
+          <Text style={styles.heroTitle} accessibilityRole="header" maxFontSizeMultiplier={ART_TEXT_MAX_SCALE}>
             {exploreCopy.title}
           </Text>
-          <Text style={styles.heroIntro}>{exploreCopy.intro}</Text>
+          <Text style={styles.heroIntro} maxFontSizeMultiplier={ART_TEXT_MAX_SCALE}>{exploreCopy.intro}</Text>
         </View>
       </View>
 
       <View style={styles.search}>
         <Icon name="search" size={sizes.icon.large} color={styles.heroTitle.color} />
         <RNTextInput
+          maxFontSizeMultiplier={BODY_MAX_SCALE}
           accessibilityLabel={exploreCopy.searchLabel}
           placeholder={exploreCopy.searchPlaceholder}
           placeholderTextColor={styles.placeholder.color}
@@ -181,7 +194,8 @@ function ExploreContent({ userId }: { userId: string }) {
         <SearchResults query={query} ink={styles.heroTitle.color} />
       ) : (
         <>
-          {state.status === 'loading' ? null : forYou.length ? (
+          {/* Personalization off in Privacy & trust: no For you row and no quiz prompt in its place */}
+          {state.status === 'loading' || !personalize ? null : forYou.length ? (
             <View style={styles.section}>
               <Text style={styles.sectionTitle} accessibilityRole="header">
                 {productsCopy.forYou}
@@ -231,7 +245,7 @@ function ExploreContent({ userId }: { userId: string }) {
                   <View style={[styles.circle, { boxShadow: g.shadowLift }]}>
                     <Image source={sc.image} style={sc.scene ? StyleSheet.absoluteFill : styles.circleArt} contentFit={sc.scene ? 'cover' : 'contain'} accessible={false} accessibilityLabel="" />
                   </View>
-                  <Text style={styles.circleLabel} numberOfLines={2}>
+                  <Text style={styles.circleLabel} numberOfLines={2} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>
                     {sc.label}
                   </Text>
                 </Pressable>
@@ -261,7 +275,7 @@ function ExploreContent({ userId }: { userId: string }) {
                         <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
                       </View>
                     )}
-                    <Text style={styles.tileLabel}>{tile.label}</Text>
+                    <Text style={styles.tileLabel} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>{tile.label}</Text>
                   </Pressable>
                 );
               }) : null}

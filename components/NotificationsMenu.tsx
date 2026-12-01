@@ -1,6 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -8,6 +9,7 @@ import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { notificationsMenuCopy } from '@/data/profileCopy';
 import { partnerWorkshops } from '@/data/partnerContent';
 import { useAuth } from '@/hooks/useAuth';
+import { loadSettings } from '@/lib/profile';
 import { listSavedResults } from '@/lib/savedResults';
 import { listSubmissions } from '@/lib/submissions';
 
@@ -48,9 +50,12 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
     let live = true;
     async function load() {
       const next: Item[] = [];
+      // Profile › Notifications decides what shows: Guidance updates (0), Saved item reminders (1),
+      // Partner Highlights (2). Signed out, everything uses the defaults
+      const choices = session ? await loadSettings('notifications', session.user.id) : [true, true, true, false];
       if (session) {
         const [subs, saved] = await Promise.all([listSubmissions(session.user.id), listSavedResults(session.user.id)]);
-        if (subs.ok) {
+        if (subs.ok && choices[0]) {
           subs.submissions
             .filter((s) => s.status !== 'pending')
             .slice(0, 2)
@@ -64,7 +69,7 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
               }),
             );
         }
-        if (saved.ok && saved.results[0]) {
+        if (saved.ok && saved.results[0] && choices[1]) {
           next.push({
             key: `res-${saved.results[0].id}`,
             icon: 'saved',
@@ -76,7 +81,7 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
       }
       // The first workshop in the partner file is the next live one
       const workshop = partnerWorkshops[0];
-      if (workshop) {
+      if (workshop && choices[2]) {
         next.push({ key: `ws-${workshop.id}`, icon: 'play', title: workshop.title, detail: workshop.meta, href: '/shop', partner: true });
       }
       if (live) setItems(next);
