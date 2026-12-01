@@ -66,6 +66,12 @@ const art = {
     } as Record<string, number>,
   },
 };
+// Long names break where the art starts, not into it (Dec 1). Screen readers still hear the plain label
+const TILE_LINES: Record<string, string> = {
+  makeup: 'Makeup and\nnails',
+  body: 'Bath and\nbody',
+  tools: 'Tools and\nbrushes',
+};
 // Width / height of each art file
 const HERO_RATIO = 886 / 395;
 const FOR_YOU_RATIO = 864 / 350;
@@ -275,7 +281,7 @@ function ExploreContent({ userId }: { userId: string }) {
                         <Image source={tile.art} style={styles.paperTileArt} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
                       </View>
                     )}
-                    <Text style={styles.tileLabel} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>{tile.label}</Text>
+                    <Text style={styles.tileLabel} maxFontSizeMultiplier={SMALL_SHAPE_MAX_SCALE}>{TILE_LINES[tile.key] ?? tile.label}</Text>
                   </Pressable>
                 );
               }) : null}
