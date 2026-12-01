@@ -181,6 +181,8 @@ export const exploreArt: Record<string, number> = {
 
 // Scan, from the clickable prototype screens 08B and 08C. lines marked "New" aren't in the prototype
 export const scanCopy = {
+  resultTitle: 'Scan result',
+  foundEyebrow: 'Found it',
   title: 'Scan a product',
   aim: 'Point at barcode',
   intro: 'Scan while you shop or at home to look up ingredient and product notes.',

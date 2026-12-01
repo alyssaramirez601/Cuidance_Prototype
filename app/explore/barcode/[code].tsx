@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
-import { layout, radius, space, stroke, type } from '@/constants/tokens';
-import { makeStyles } from '@/hooks/useTheme';
+import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { productCopy, scanCopy } from '@/data/exploreCopy';
 import { lookupBarcode, type BarcodeLookup } from '@/lib/barcode';
 import { searchStoreLinks } from '@/lib/explore';
@@ -19,6 +21,8 @@ import { searchStoreLinks } from '@/lib/explore';
 export default function BarcodeScreen() {
   const styles = useStyles();
   const router = useRouter();
+  const c = useColors();
+  const { g } = useTheme();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const [result, setResult] = useState<BarcodeLookup | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -77,7 +81,20 @@ export default function BarcodeScreen() {
   const product = result.product;
   return (
     <Screen>
-      <PageHeader title={product.name} intro={product.brand || undefined} backTo="/explore/scan" />
+      <PageHeader title={scanCopy.resultTitle} backTo="/explore/scan" />
+      {/* Dec 1 blend: a "found it" card with the scanned name, like Ulta's scan result */}
+      <View style={[styles.found, { boxShadow: g.shadowPaper }]}>
+        <View style={styles.foundIcon}>
+          <Icon name="check" size={sizes.icon.large} color={c.success} />
+        </View>
+        <View style={styles.foundText}>
+          <Text style={styles.foundEyebrow}>{scanCopy.foundEyebrow}</Text>
+          <Text style={styles.foundTitle} accessibilityRole="header">
+            {product.name}
+          </Text>
+          {product.brand ? <Text style={styles.caption}>{product.brand}</Text> : null}
+        </View>
+      </View>
 
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>{scanCopy.openTitle}</Text>
@@ -95,7 +112,16 @@ export default function BarcodeScreen() {
         <Text style={styles.sectionTitle} accessibilityRole="header">
           {scanCopy.ingredientsTitle}
         </Text>
-        <Text style={styles.body}>{product.ingredients.length ? product.ingredients.join(', ') : scanCopy.noIngredients}</Text>
+        {product.ingredients.length ? (
+          // Each ingredient opens its lookup page, so the list is something to explore, not just read
+          <View style={styles.chips}>
+            {product.ingredients.map((name) => (
+              <Chip key={name} label={name} onPress={() => router.push({ pathname: '/explore/ingredient/[name]', params: { name } })} />
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.body}>{scanCopy.noIngredients}</Text>
+        )}
       </View>
 
       <View style={styles.section}>
@@ -123,6 +149,44 @@ export default function BarcodeScreen() {
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
+  found: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[16],
+    padding: space[16],
+    borderRadius: radius.medium,
+    borderBottomRightRadius: space[48],
+    backgroundColor: c.successSurface,
+  },
+  foundIcon: {
+    width: space[48],
+    height: space[48],
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surface,
+  },
+  foundText: {
+    flex: 1,
+    gap: space[4],
+  },
+  foundEyebrow: {
+    ...type.caption,
+    fontWeight: '700',
+    letterSpacing: letterSpacing.eyebrow,
+    textTransform: 'uppercase',
+    color: c.success,
+  },
+  foundTitle: {
+    ...type.title,
+    fontFamily: type.heading.fontFamily,
+    color: c.ink,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space[8],
+  },
   code: {
     ...type.caption,
     color: c.inkMuted,

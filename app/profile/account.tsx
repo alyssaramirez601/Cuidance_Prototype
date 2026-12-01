@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
@@ -10,8 +10,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { TextInput } from '@/components/TextInput';
 import { Toast } from '@/components/Toast';
-import { letterSpacing, space, type } from '@/constants/tokens';
-import { type AppearancePreference, makeStyles, useTheme } from '@/hooks/useTheme';
+import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
+import { type AppearancePreference, makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { accountCopy, profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileData } from '@/hooks/useProfileData';
@@ -28,6 +28,7 @@ export default function AccountScreen() {
 
 function AccountContent({ userId, email }: { userId: string; email: string }) {
   const styles = useStyles();
+  const c = useColors();
   const { preference, setPreference } = useTheme();
   const { state, retry } = useProfileData(userId);
   // null until the person types, so the field shows the saved name without copying it into state
@@ -103,15 +104,24 @@ function AccountContent({ userId, email }: { userId: string; email: string }) {
             <Text style={styles.eyebrow} accessibilityRole="header">
               {accountCopy.appearanceTitle}
             </Text>
-            <View style={styles.chips} accessibilityRole="radiogroup">
-              {APPEARANCE.map((option) => (
-                <Chip
-                  key={option.value}
-                  label={option.label}
-                  state={preference === option.value ? 'selected' : 'default'}
-                  onPress={() => setPreference(option.value)}
-                />
-              ))}
+            {/* Dec 1 blend: three big buttons with an icon each, instead of small chips */}
+            <View style={styles.modes} accessibilityRole="radiogroup">
+              {APPEARANCE.map((option) => {
+                const on = preference === option.value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setPreference(option.value)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={option.label}
+                    style={[styles.mode, on && styles.modeOn]}
+                  >
+                    <Icon name={option.icon} size={sizes.icon.large} color={on ? c.selected : c.ink} />
+                    <Text style={[styles.modeLabel, on && styles.modeLabelOn]}>{option.label}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
             <Text style={styles.detail}>{accountCopy.appearanceDetail}</Text>
           </View>
@@ -137,17 +147,42 @@ function AccountContent({ userId, email }: { userId: string; email: string }) {
   );
 }
 
-const APPEARANCE: { value: AppearancePreference; label: string }[] = [
-  { value: 'system', label: accountCopy.appearanceSystem },
-  { value: 'light', label: accountCopy.appearanceLight },
-  { value: 'dark', label: accountCopy.appearanceDark },
+const APPEARANCE: { value: AppearancePreference; label: string; icon: IconName }[] = [
+  { value: 'system', label: accountCopy.appearanceSystem, icon: 'phone' },
+  { value: 'light', label: accountCopy.appearanceLight, icon: 'sun' },
+  { value: 'dark', label: accountCopy.appearanceDark, icon: 'moon' },
 ];
 
 const useStyles = makeStyles((c) => StyleSheet.create({
-  chips: {
+  modes: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: space[8],
+  },
+  mode: {
+    flex: 1,
+    alignItems: 'center',
+    gap: space[8],
+    minHeight: layout.minTouchTarget,
+    paddingVertical: space[16],
+    paddingHorizontal: space[8],
+    borderRadius: radius.medium,
+    borderWidth: stroke.default,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+  },
+  modeOn: {
+    borderWidth: stroke.strong,
+    borderColor: c.selected,
+    backgroundColor: c.selectedSurface,
+  },
+  modeLabel: {
+    ...type.caption,
+    color: c.ink,
+    textAlign: 'center',
+  },
+  modeLabelOn: {
+    color: c.selected,
+    fontWeight: '600',
   },
   section: {
     gap: space[12],

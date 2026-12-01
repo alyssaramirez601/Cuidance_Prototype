@@ -200,7 +200,7 @@ function SmallLink({ label, a11y, onPress }: { label: string; a11y: string; onPr
   );
 }
 
-const useStyles = makeStyles((c) => StyleSheet.create({
+const useStyles = makeStyles((c, g) => StyleSheet.create({
   group: {
     gap: space[8],
   },
@@ -220,9 +220,8 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   card: {
     paddingHorizontal: layout.insideComponent,
     borderRadius: radius.medium,
-    borderWidth: stroke.default,
-    borderColor: c.border,
     backgroundColor: c.surface,
+    boxShadow: g.shadowLift,
   },
   row: {
     gap: space[4],

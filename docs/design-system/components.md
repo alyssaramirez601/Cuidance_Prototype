@@ -183,3 +183,8 @@ Built for Home v2 "Editorial Care". Esme should add them to Figma under the same
 | `ArtFrame` | `source`, `fit`, `shape` = `rounded` \| `arch`, `style` | Fill `surfaceWarm`, border `border`, radius `medium` (arch: pill top corners). For light-only library art on dark pages |
 
 Restyled: `HomeHeader` (logo, greeting on the page color, bell and profile on a clear page; a 120 x 120 art slot beside the greeting, cropped by the screen's right edge, empty until the final art arrives and hidden for long names; first names with a word over 11 letters use `heading` instead of `display` so they wrap between words) and `PartnerHighlightCard` (144 wide, `shadowLift`, label on one line). Partner Highlights on Home is an inset `partnerBand` card with padding 16 and a 72 x 72 art slot beside its title. `SwipeRow` has a new optional `header` slot; without it, it looks as before.
+
+## SettingRow (Dec 1, 2026 blend)
+
+- One on/off setting: icon circle (graphic tint, decoration only), title, optional detail, and the phone's own `Switch`.
+- Used on Profile › Notifications and Profile › Privacy. The switch carries the meaning and sets `accessibilityState.checked`.

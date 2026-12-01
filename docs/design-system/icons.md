@@ -22,3 +22,4 @@ Exported from the Week 8 Figma icon set. All icons: 24x24 viewBox, `fill="none"`
 
 Added Dec 1 for the Sephora and Ulta blend (paths in `components/Icon.tsx`): heart, heartFilled, chevron, sliders, clock, partners, play, flask, book, list, swatch, sun, drop, shield, quiz. 24 px grid, 1.75 stroke, round caps, like the rest.
 - `plus` (Dec 1): New board tile on Saved.
+- `moon`, `phone` (Dec 1): Dark and Use system settings buttons in Account settings.

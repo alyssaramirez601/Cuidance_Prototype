@@ -98,6 +98,7 @@ Saved › Guidance reads `saved_results`. Saved › Products and Owned read `use
 - **The app holds UI state only:** which answer is selected before saving, which tab or pop-up is open, loading and error messages.
 - **Privacy and notification choices** are kept on the phone with AsyncStorage (`lib/profile.ts`) for the beta, because nothing reads them yet and there's no database column for them.
 - **Recent searches and recently viewed products** stay on the phone with AsyncStorage (`lib/recent.ts`, keys `cuidance.recentSearches` and `cuidance.recentlyViewed`).
+- **Result art** is picked from the result name in `lib/resultArt.ts`, so the result screen and its Saved card always show the same picture. Saved › Guidance also shows a boards row and recently saved products (Dec 1 blend).
 - **Light or dark mode** (Use system settings, Light, Dark) is kept on the phone with AsyncStorage (`hooks/useTheme.tsx`, key `cuidance.appearance`). So is the day the full splash last played (`hooks/useSplash.ts`, key `cuidance.splash.lastFullDay`).
 - **The sign-in session** is kept on the phone with AsyncStorage (through `lib/supabase.ts`) so people stay signed in.
 - **The result** is built in the app (`lib/buildResult.ts`) from the saved answers plus the local content in `data/`. It is never stored as text.
