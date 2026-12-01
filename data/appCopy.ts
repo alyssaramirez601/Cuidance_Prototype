@@ -163,7 +163,8 @@ export const homeCopy = {
 // The note line makes sure nobody mistakes these for real products
 export const partnerPlaceholders = {
   title: 'Partner Highlights',
-  filters: ['Today’s trends', 'Best sellers', 'New arrivals'],
+  // Dec 1 (Alyssa): no store words like "Best sellers" or "New arrivals", since Cuidance doesn't sell
+  filters: ['Today’s trends', 'Most saved', 'Just added'],
   note: 'Sample partner content. Cuidance has no real partnerships yet.',
   seeAll: 'See all in Partners',
 };

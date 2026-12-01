@@ -47,7 +47,7 @@ export const profileCopy = {
 // are connected, each topic answers the common question and points to the right setting
 export const helpCopy = {
   title: 'Help and support',
-  intro: 'Answers to common questions. Requests to the Cuidance team arrive with the admin’s Account Support.',
+  intro: 'Answers to common questions. Tap a topic to see what to do, or email us at the bottom.',
   topics: [
     { id: 'access', title: 'I can’t get into my account', body: 'On Sign in, use Forgot password to get a reset link by email. If the email doesn’t arrive, check your spam folder.', action: 'Go to Sign in', to: '/sign-in' },
     { id: 'privacy', title: 'A question about privacy settings', body: 'Your answers shape your guidance only. You can turn personalization and partner content on or off anytime.', action: 'Open Privacy & trust', to: '/profile/privacy' },
