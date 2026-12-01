@@ -10,7 +10,9 @@ const tabs: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'explore', label: 'Explore', icon: 'explore' },
   { id: 'saved', label: 'Saved', icon: 'saved' },
-  { id: 'shop', label: 'Shop', icon: 'shop' },
+  // Dec 1: the Shop tab is now Partners (offers, collections and workshops from partner brands).
+  // The route stays /shop so existing links keep working
+  { id: 'shop', label: 'Partners', icon: 'partners' },
   { id: 'profile', label: 'Profile', icon: 'profile' },
 ];
 

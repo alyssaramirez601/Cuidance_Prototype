@@ -155,7 +155,7 @@ export const partnerPlaceholders = {
   title: 'Partner Highlights',
   filters: ['Today’s trends', 'Best sellers', 'New arrivals'],
   note: 'Sample partner content. Cuidance has no real partnerships yet.',
-  seeAll: 'See all in Shop',
+  seeAll: 'See all in Partners',
 };
 
 // Saved, from the Week 8 Step 5 Saved hi-fi (15 to 18)

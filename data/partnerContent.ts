@@ -18,6 +18,8 @@ export type PartnerProduct = {
 
 export type PartnerOffer = {
   id: string;
+  // Admin Web labels: every partner item is "Partner content" or "Sponsored"
+  label: 'partner' | 'sponsored';
   kind: 'code' | 'sample';
   title: string;
   meta: string;
@@ -35,6 +37,7 @@ export type PartnerCollection = {
 
 export type PartnerWorkshop = {
   id: string;
+  label: 'partner' | 'sponsored';
   title: string;
   meta: string;
   image: number;
@@ -86,6 +89,7 @@ export const partnerProducts: PartnerProduct[] = [
 export const partnerOffers: PartnerOffer[] = [
   {
     id: 'first-order',
+    label: 'partner',
     kind: 'code',
     title: '15% off your first order',
     meta: 'From a partner brand · Ends Dec 15',
@@ -94,6 +98,7 @@ export const partnerOffers: PartnerOffer[] = [
   },
   {
     id: 'lotion-sample',
+    label: 'sponsored',
     kind: 'sample',
     title: 'Free travel-size body lotion',
     meta: 'With any body-care order from a partner brand · Ends Dec 31',
@@ -127,18 +132,21 @@ export const partnerCollections: PartnerCollection[] = [
 export const partnerWorkshops: PartnerWorkshop[] = [
   {
     id: 'wash-day-live',
+    label: 'sponsored',
     title: 'Live: Wash-day basics',
     meta: 'Thu, Dec 10 · 6 pm · Free',
     image: require('@/assets/art-library/type-shampoo.webp'),
   },
   {
     id: 'shade-matching',
+    label: 'partner',
     title: 'Shade matching across every skin tone',
     meta: 'Recorded · 20 min',
     image: require('@/assets/art-library/type-foundation.webp'),
   },
   {
     id: 'read-a-label',
+    label: 'partner',
     title: 'How to read a product label',
     meta: 'Recorded · 12 min',
     image: require('@/assets/art-library/article-read-a-label.webp'),
@@ -146,8 +154,9 @@ export const partnerWorkshops: PartnerWorkshop[] = [
 ];
 
 export const shopCopy = {
-  title: 'Shop',
-  notice: 'Everything in Shop is paid or commercial content. Free guidance lives in Home and Explore.',
+  // Dec 1: the tab is Partners. A partnership space, not a storefront (Alyssa): calm words, no sale push
+  title: 'Partners',
+  notice: 'Offers, collections and workshops from partner brands. Partners pay to appear here. Your guidance in Home and Explore is never paid for.',
   // New: tells beta testers these partners are made up
   sampleNote: 'Sample partners for the beta. Cuidance has no real partnerships yet.',
   tabs: [
@@ -163,6 +172,12 @@ export const shopCopy = {
   workshopsRow: 'Workshops',
   seeAll: 'See all',
   collectionsIntro: 'Groups of partner products, put together by brands.',
+  heroEyebrow: 'Made with partner brands',
+  heroTitle: 'Learn with our partners',
+  heroBody: 'Workshops, collections and a few offers, always labeled.',
+  heroAction: 'See workshops',
+  filters: { all: 'All', offers: 'Offers', collections: 'Collections', workshops: 'Workshops' },
+  why: "Why you're seeing this",
   workshopsIntro: "Classes and how-tos hosted by partner brands. They open on the partner's site.",
   kinds: {
     code: 'Discount code',
@@ -180,8 +195,8 @@ export const shopCopy = {
   // New: these partners are made up, so there is no site to open
   noSite: 'This is a sample partner, so there is no partner site to open yet.',
   // Partner product page (prototype 14B, from Shop)
-  fromShop: 'From Shop · Partner content',
-  partnerBox: 'From Shop · Partner content. Kept separate from your guidance.',
+  fromShop: 'From Partners · Partner content',
+  partnerBox: 'From Partners · Partner content. Kept separate from your guidance.',
   notesTitle: 'Ingredient and product notes',
   keyIngredients: 'Key ingredients',
   fragrance: 'Fragrance',
@@ -190,6 +205,6 @@ export const shopCopy = {
   // New: not found states
   productNotFoundTitle: 'Partner product not found',
   collectionNotFoundTitle: 'Collection not found',
-  notFoundBody: 'It may have ended. Head back to Shop to see what is running now.',
-  backToShop: 'Back to Shop',
+  notFoundBody: 'It may have ended. Head back to Partners to see what is running now.',
+  backToShop: 'Back to Partners',
 };

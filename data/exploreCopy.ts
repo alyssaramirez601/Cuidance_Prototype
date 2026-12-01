@@ -235,7 +235,8 @@ export const departmentCopy = {
   exploreBy: 'Explore by',
   ingredientLookup: 'Ingredient lookup',
   heroCount: (n: number) => (n === 1 ? '1 product, with notes on what may fit you' : `${n} products, with notes on what may fit you`),
-  shopAll: (department: string) => `Shop all ${department.toLowerCase()}`,
+  // Dec 1: "See all", not "Shop all": Cuidance isn't a store
+  shopAll: (department: string) => `See all ${department.toLowerCase()}`,
   seeAll: 'See all',
   seeAllIn: (category: string) => `See all ${category.toLowerCase()}`,
   more: 'More',

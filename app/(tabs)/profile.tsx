@@ -3,23 +3,19 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AnswerTag } from '@/components/AnswerTag';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { ArtTile } from '@/components/ArtTile';
 import { ListRow } from '@/components/ListRow';
 import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
-import { CollageHeader } from '@/components/CollageHeader';
+import { Appear } from '@/components/Appear';
 import { Screen } from '@/components/Screen';
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
-import { makeStyles, useColors } from '@/hooks/useTheme';
-import { areaLabels } from '@/data/appCopy';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { profileArt, profileCopy } from '@/data/profileCopy';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileData, type ProfileData } from '@/hooks/useProfileData';
 import { firstNameFrom, signOut } from '@/lib/auth';
-import { shortDate } from '@/lib/profile';
 import { answerTagsByArea } from '@/lib/quizFlow';
 
 
@@ -42,6 +38,8 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
   const styles = useStyles();
   const router = useRouter();
   const { state, retry } = useProfileData(userId);
+  const c = useColors();
+  const { g } = useTheme();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
 
@@ -57,31 +55,60 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
     return <LoadingState label={profileCopy.loading} />;
   }
 
-  const rows: { label: string; art: ImageSource; to: Href }[] = [
-    { label: profileCopy.rows.history, art: profileArt.history, to: '/profile/history' },
-    { label: profileCopy.rows.products, art: profileArt.products, to: '/profile/products' },
-    { label: profileCopy.rows.privacy, art: profileArt.privacy, to: '/profile/privacy' },
-    { label: profileCopy.rows.notifications, art: profileArt.notifications, to: '/profile/notifications' },
-    { label: profileCopy.rows.account, art: profileArt.account, to: '/profile/account' },
+  const name = state.status === 'ready' ? state.data.profile.displayName || fallbackName : fallbackName;
+  const grid: { label: string; art: ImageSource; to: Href }[] = [
+    { label: profileCopy.grid.results, art: profileArt.banner, to: '/quiz/result' },
+    { label: profileCopy.grid.lists, art: profileArt.products, to: '/saved' },
+    { label: profileCopy.grid.attributes, art: profileArt.attributes, to: '/profile/attributes' },
+    { label: profileCopy.grid.history, art: profileArt.history, to: '/profile/history' },
+    { label: profileCopy.grid.notifications, art: profileArt.notifications, to: '/profile/notifications' },
+    { label: profileCopy.grid.privacy, art: profileArt.privacy, to: '/profile/privacy' },
+  ];
+  const rows: { label: string; to: Href }[] = [
+    { label: profileCopy.rows.products, to: '/profile/products' },
+    { label: profileCopy.moreRows.appearance, to: '/profile/account' },
+    { label: profileCopy.rows.account, to: '/profile/account' },
+    { label: profileCopy.moreRows.help, to: '/profile/help' },
   ];
 
   return (
     <Screen>
-      <CollageHeader variant="profile" title={profileCopy.title} art={profileArt.banner} />
+      <View style={styles.topBar}>
+        <Text style={styles.topTitle} accessibilityRole="header">
+          {profileCopy.title}
+        </Text>
+        <Pressable onPress={() => router.push('/profile/notifications')} accessibilityRole="button" accessibilityLabel={profileCopy.grid.notifications} style={styles.topIcon}>
+          <Icon name="bell" size={sizes.icon.large} color={c.brand} />
+        </Pressable>
+      </View>
+
+      <Appear style={styles.hello}>
+        <Text style={styles.helloText}>{profileCopy.hello(firstNameOnly(name))}</Text>
+        {/* Long emails can break after the @ or a dot instead of in the middle of a word */}
+        <Text style={styles.personEmail}>{email.replace(/([@.])/g, '$1\u200B')}</Text>
+        <Pressable onPress={() => router.push('/profile/account')} accessibilityRole="button" accessibilityLabel="Edit account" style={styles.editLink}>
+          <Text style={styles.link}>{profileCopy.edit}</Text>
+        </Pressable>
+      </Appear>
 
       {state.status === 'error' ? (
         <LoadError message={state.message} onRetry={retry} />
       ) : (
         <>
-          <PersonCard
-            name={state.data.profile.displayName || fallbackName}
-            email={email}
-            onEdit={() => router.push('/profile/account')}
-          />
-          <AttributesCard data={state.data} />
+          <Appear order={1} style={styles.grid}>
+            {grid.map((item) => (
+              <Pressable key={item.label} onPress={() => router.push(item.to)} accessibilityRole="button" accessibilityLabel={item.label} style={styles.gridItem}>
+                <View style={[styles.gridCircle, { boxShadow: g.shadowLift }]}>
+                  <Image source={item.art} style={styles.gridArt} contentFit="cover" accessible={false} />
+                </View>
+                <Text style={styles.gridLabel}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </Appear>
+          <PreferencesCard data={state.data} />
           <View style={styles.rows}>
             {rows.map((row) => (
-              <ListRow key={row.label} label={row.label} leading={<ArtTile art={row.art} />} onPress={() => router.push(row.to)} />
+              <ListRow key={row.label} label={row.label} onPress={() => router.push(row.to)} />
             ))}
           </View>
         </>
@@ -104,92 +131,113 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
   );
 }
 
-function PersonCard({ name, email, onEdit }: { name: string; email: string; onEdit: () => void }) {
+// Sephora's Beauty Preferences card (Dec 1 blend): how many care areas have details, with a bar
+function PreferencesCard({ data }: { data: ProfileData }) {
   const styles = useStyles();
-  const c = useColors();
-  return (
-    <View style={styles.card}>
-      <View style={styles.personRow}>
-        <View style={styles.personIcon}>
-          <Icon name="profile" size={sizes.icon.large} color={c.ink} />
-        </View>
-        <View style={styles.personText}>
-          {name ? <Text style={styles.personName}>{name}</Text> : null}
-          {/* Long emails can break after the @ or a dot instead of in the middle of a word */}
-          <Text style={styles.personEmail}>{email.replace(/([@.])/g, '$1\u200B')}</Text>
-        </View>
-        <Pressable
-          onPress={onEdit}
-          accessibilityRole="button"
-          accessibilityLabel="Edit account"
-          style={styles.editLink}
-        >
-          <Text style={styles.link}>{profileCopy.edit}</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-function AttributesCard({ data }: { data: ProfileData }) {
-  const styles = useStyles();
-  const c = useColors();
+  const { g } = useTheme();
   const router = useRouter();
-  const groups = answerTagsByArea(data.answers);
-  const updated = data.profile.quizCompletedAt;
-
+  const total = 4;
+  const done = Math.min(answerTagsByArea(data.answers).filter((grp) => grp.area !== 'products').length, total);
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={() => router.push('/profile/attributes')}
+      accessibilityRole="button"
+      accessibilityLabel={`${profileCopy.prefsTitle}, ${profileCopy.prefsCount(done, total)}`}
+      style={[styles.prefs, { boxShadow: g.shadowPaper }]}
+    >
       <View style={styles.cardHead}>
-        <Text style={styles.cardTitle} accessibilityRole="header">
-          {profileCopy.attributesTitle}
-        </Text>
-        {updated ? <Text style={styles.meta}>{profileCopy.updated(shortDate(updated))}</Text> : null}
+        <Text style={styles.cardTitle}>{profileCopy.prefsTitle}</Text>
+        <Text style={styles.prefsCount}>{profileCopy.prefsCount(done, total)}</Text>
       </View>
-
-      {groups.length > 0 ? (
-        groups.map((group) => (
-          <Pressable
-            key={group.area}
-            onPress={() => router.push({ pathname: '/profile/attributes', params: { area: group.area } })}
-            accessibilityRole="button"
-            accessibilityLabel={`${capitalize(areaLabels[group.area])}: ${group.tags.join(', ')}`}
-            accessibilityHint="Opens your attributes for this area"
-          >
-            {({ pressed }) => (
-              <View style={[styles.group, pressed && styles.groupPressed]}>
-                <Image source={profileArt.areas[group.area]} style={styles.areaArt} contentFit="contain" accessible={false} />
-                <View style={styles.groupBody}>
-                  <View style={styles.groupHead}>
-                    <Text style={styles.groupTitle}>{capitalize(areaLabels[group.area])}</Text>
-                    <Icon name="arrow" size={sizes.icon.medium} color={c.accent} />
-                  </View>
-                  <View style={styles.tags}>
-                    {group.tags.map((tag) => (
-                      <AnswerTag key={tag} label={tag} />
-                    ))}
-                  </View>
-                </View>
-              </View>
-            )}
-          </Pressable>
-        ))
-      ) : (
-        <Text style={styles.body}>{profileCopy.noAttributes}</Text>
-      )}
-
-      <Text style={styles.meta}>{profileCopy.attributesHelper}</Text>
-
-      <Button label={profileCopy.viewAttributes} style="secondary" onPress={() => router.push('/profile/attributes')} />
-    </View>
+      <View style={styles.track}>
+        <View style={[styles.fill, { width: `${(done / total) * 100}%` }]} />
+      </View>
+      <Text style={styles.meta}>{done >= total ? profileCopy.prefsDone : profileCopy.prefsBody}</Text>
+    </Pressable>
   );
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+function firstNameOnly(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? '';
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -space[16],
+  },
+  topTitle: {
+    ...type.label,
+    color: c.ink,
+  },
+  topIcon: {
+    position: 'absolute',
+    right: -space[12],
+    width: layout.minTouchTarget,
+    height: layout.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hello: {
+    alignItems: 'center',
+    gap: space[4],
+  },
+  helloText: {
+    ...type.heading,
+    color: c.brand,
+    textAlign: 'center',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: space[16],
+  },
+  gridItem: {
+    width: '33.33%',
+    alignItems: 'center',
+    gap: space[8],
+  },
+  gridCircle: {
+    width: space[48] + space[24],
+    height: space[48] + space[24],
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    backgroundColor: c.surfaceWarm,
+  },
+  gridArt: {
+    width: '100%',
+    height: '100%',
+  },
+  gridLabel: {
+    ...type.caption,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: c.ink,
+  },
+  prefs: {
+    gap: space[8],
+    padding: layout.insideComponent,
+    borderRadius: radius.medium + space[4],
+    backgroundColor: c.surfaceWarm,
+  },
+  prefsCount: {
+    ...type.caption,
+    fontWeight: '600',
+    color: c.highlight,
+  },
+  track: {
+    height: space[8],
+    borderRadius: radius.pill,
+    backgroundColor: c.border,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: radius.pill,
+    backgroundColor: c.brand,
+  },
   card: {
     gap: space[12],
     padding: layout.insideComponent,

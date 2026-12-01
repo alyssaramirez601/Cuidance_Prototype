@@ -23,6 +23,38 @@ export const profileCopy = {
   },
   signOut: 'Sign out',
   signingOut: 'Signing out',
+  // Dec 1 blend: Ulta's account page (greeting and circle grid) with Sephora's Beauty Preferences card
+  hello: (name: string) => (name ? `Hello, ${name}` : 'Hello'),
+  grid: {
+    results: 'Your results',
+    lists: 'Saved lists',
+    attributes: 'Your attributes',
+    history: 'Guidance history',
+    notifications: 'Notifications',
+    privacy: 'Privacy',
+  },
+  prefsTitle: 'Beauty preferences',
+  prefsCount: (done: number, total: number) => `${done} of ${total} done`,
+  prefsBody: 'Share details for each care area so Cuidance can explain fit.',
+  prefsDone: 'Thanks for sharing. Edit anytime.',
+  moreRows: {
+    appearance: 'Appearance',
+    help: 'Help and support',
+  },
+};
+
+// Help and support (Dec 1). The Admin Web's Account Support handles these request types; until requests
+// are connected, each topic answers the common question and points to the right setting
+export const helpCopy = {
+  title: 'Help and support',
+  intro: 'Answers to common questions. Requests to the Cuidance team arrive with the admin’s Account Support.',
+  topics: [
+    { id: 'access', title: 'I can’t get into my account', body: 'On Sign in, use Forgot password to get a reset link by email. If the email doesn’t arrive, check your spam folder.', action: 'Go to Sign in', to: '/sign-in' },
+    { id: 'privacy', title: 'A question about privacy settings', body: 'Your answers shape your guidance only. You can turn personalization and partner content on or off anytime.', action: 'Open Privacy & trust', to: '/profile/privacy' },
+    { id: 'details', title: 'Update my account details', body: 'Change your name, password or appearance in Account settings.', action: 'Open Account settings', to: '/profile/account' },
+    { id: 'guest', title: 'A question about the guest preview', body: 'In the guest preview you can try the quiz and explore, but nothing is saved until you create an account.', action: 'Create an account', to: '/create-account' },
+  ],
+  stillNeed: 'Still need help? Contacting the team from the app is coming next.',
 };
 
 export const attributesCopy = {
