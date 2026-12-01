@@ -183,8 +183,9 @@ const useStyles = makeStyles((c, g) => {
       ...type.caption,
       color: dark ? colors.dark.ink : c.inkMuted,
     },
+    // Room between the two buttons (Alyssa, Dec 1); the Sign in link keeps its own 44 high touch area
     actions: {
-      gap: space[4],
+      gap: space[12],
     },
     link: {
       minHeight: layout.minTouchTarget,
