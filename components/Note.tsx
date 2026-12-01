@@ -31,8 +31,9 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     borderRadius: radius.medium,
     backgroundColor: c.surfaceWarm,
   },
+  // Body size (Dec 1 audit): quiz and partner notes were 13 pt, hard to read on a phone
   text: {
-    ...type.caption,
+    ...type.body,
     flex: 1,
     color: c.ink,
   },

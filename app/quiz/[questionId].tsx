@@ -11,7 +11,7 @@ import { AnswerOption, type AnswerOptionState } from '@/components/AnswerOption'
 import { QuizProgress } from '@/components/QuizProgress';
 import { Screen } from '@/components/Screen';
 import { layout, radius, sizes, space, type } from '@/constants/tokens';
-import { makeStyles, useColors } from '@/hooks/useTheme';
+import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { quizQuestions } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/quiz';
 import { useAuth } from '@/hooks/useAuth';
@@ -21,8 +21,13 @@ import { useQuizAnswer } from '@/hooks/useQuizAnswer';
 import { useQuizNext } from '@/hooks/useQuizNext';
 
 // Collage strip under the buttons, cut from the Week 8 chosen hi-fi quiz screen
-const footerArt = require('@/assets/images/quiz-footer.png');
-const FOOTER_ART_HEIGHT = space[48];
+// Dec 1: Alyssa's new footer strips, one painted for each mode, cut with a clear background so they
+// sit on the page color. Each keeps its own proportions (width / height)
+const footerArtFor = {
+  light: require('@/assets/images/quiz-footer-v2-light.png'),
+  dark: require('@/assets/images/quiz-footer-v2-dark.png'),
+};
+const FOOTER_RATIO = { light: 1103 / 176, dark: 1199 / 243 };
 // Below this window height (a phone browser with its toolbars), the strip is hidden so the
 // question, answers and buttons still fit in one view
 const FOOTER_ART_MIN_WINDOW = 700;
@@ -63,6 +68,7 @@ type QuestionContentProps = {
 function QuestionContent({ userId, question }: QuestionContentProps) {
   const styles = useStyles();
   const c = useColors();
+  const { scheme } = useTheme();
   // Save and exit returns to wherever the quiz was started from (Dec 1)
   const leaveQuiz = useLeaveQuiz();
   const goBack = useGoBack();
@@ -108,13 +114,14 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
         </View>
       </View>
       {showFooterArt ? (
-        <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
+        <Image source={footerArtFor[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
       ) : null}
     </>
   );
 
   return (
-    <Screen compact footer={footer} footerDivider={false}>
+    // With the strip showing, it runs under the home bar so there's no empty band below it (Dec 1)
+    <Screen compact footer={footer} footerDivider={false} bleedBottom={showFooterArt}>
       <View style={styles.topBar}>
         <Pressable
           onPress={leaveQuiz}
@@ -125,16 +132,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
           <Icon name="back" size={sizes.icon.large} color={c.ink} />
           <Text style={styles.saveExitLabel}>Save and exit</Text>
         </Pressable>
-        {/* Help has no content yet, so it shows but stays inactive until the team decides what it opens */}
-        <Pressable
-          disabled
-          accessibilityRole="button"
-          accessibilityLabel="Help"
-          accessibilityState={{ disabled: true }}
-          style={styles.topButton}
-        >
-          <Text style={[styles.topLabel, styles.topLabelInactive]}>Help</Text>
-        </Pressable>
+        {/* Help was a grey button that did nothing on every question, so it's gone until it has content (Dec 1) */}
       </View>
 
       <View style={styles.progressRow}>
@@ -177,11 +175,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  topButton: {
-    minHeight: layout.minTouchTarget,
-    minWidth: layout.minTouchTarget,
-    justifyContent: 'center',
-  },
   saveExit: {
     minHeight: layout.minTouchTarget,
     flexDirection: 'row',
@@ -195,16 +188,8 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.ink,
   },
   footerArt: {
-    height: FOOTER_ART_HEIGHT,
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-  },
-  topLabel: {
-    ...type.label,
-    color: c.accent,
-  },
-  topLabelInactive: {
-    color: c.disabledInk,
   },
   header: {
     gap: space[4],
