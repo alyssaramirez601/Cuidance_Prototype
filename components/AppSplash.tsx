@@ -14,56 +14,74 @@ type AppSplashProps = {
   onDone: () => void;
 };
 
-// Splash v2 (Dec 1, Alyssa's ChatGPT concept): a calm brand reveal. The official logo fades in and
-// rises, then cut-paper waves rise from the bottom, then the blue arch and the dots. The art is
-// Alyssa's concept image cut into one picture per shape (its screen-print grain kept, nothing
-// redrawn), so each shape moves on its own. Each hill is filled in behind the shapes in front of it,
-// so nothing shows a gap while it slides up. Positions are in the concept's 941 x 1672 frame.
+// Splash v3 (Dec 1, Alyssa's light and dark designs): a calm brand reveal. The official logo (the
+// mark over the wordmark, from the logo files) fades in and rises, then the cut-paper waves rise
+// from the bottom, then the leaves, blue sun and dots. Each mode's art is cut from Alyssa's own
+// design for that mode, one picture per shape with its screen-print grain, nothing redrawn. Each
+// shape is filled in behind the shapes in front of it, so nothing shows a gap while it slides up.
+// Positions are in the designs' 941 x 1672 frame.
 const ART_W = 941;
 const ART_H = 1672;
-// The highest point of the art (the top of the blue arch)
-const ART_TOP = 1053;
+// The highest point of the art (the top of the dots)
+const ART_TOP = 1018;
 // Room the logo and greeting need above the art
-const MIN_OPEN_SPACE = 300;
+const MIN_OPEN_SPACE = 320;
 
-type LayerKey = 'blue' | 'clay' | 'orange' | 'terra' | 'cream' | 'green' | 'dots';
-const LAYERS: { key: LayerKey; x: number; y: number; w: number; h: number }[] = [
-  { key: 'dots', x: 0, y: 1123, w: 940, h: 347 },
-  { key: 'blue', x: 521, y: 1053, w: 420, h: 619 },
-  { key: 'clay', x: 241, y: 1201, w: 446, h: 471 },
-  { key: 'orange', x: 688, y: 1200, w: 253, h: 472 },
-  { key: 'terra', x: 0, y: 1251, w: 410, h: 421 },
-  { key: 'cream', x: 0, y: 1262, w: 941, h: 410 },
-  { key: 'green', x: 0, y: 1309, w: 941, h: 363 },
-];
-// The waves rise about 100 ms apart, ground first, so each hill comes up from behind the one in front
-const WAVES: LayerKey[] = ['green', 'cream', 'terra', 'orange', 'clay'];
+type LayerKey = 'dots' | 'blue' | 'leaf' | 'terra' | 'cream1' | 'olive' | 'cream2' | 'green';
+type Layer = { key: LayerKey; x: number; y: number; w: number; h: number };
+// Back to front. The two modes are drawn a little differently, so each has its own positions
+const LAYERS: Record<'light' | 'dark', Layer[]> = {
+  light: [
+    { key: 'dots', x: 80, y: 1032, w: 861, h: 631 },
+    { key: 'blue', x: 413, y: 1158, w: 528, h: 514 },
+    { key: 'leaf', x: 79, y: 1201, w: 639, h: 471 },
+    { key: 'terra', x: 0, y: 1385, w: 743, h: 287 },
+    { key: 'cream1', x: 0, y: 1283, w: 941, h: 389 },
+    { key: 'olive', x: 104, y: 1316, w: 837, h: 356 },
+    { key: 'cream2', x: 545, y: 1467, w: 396, h: 205 },
+    { key: 'green', x: 140, y: 1487, w: 801, h: 185 },
+  ],
+  dark: [
+    { key: 'dots', x: 633, y: 1018, w: 308, h: 180 },
+    { key: 'blue', x: 580, y: 1105, w: 361, h: 567 },
+    { key: 'leaf', x: 355, y: 1145, w: 586, h: 527 },
+    { key: 'terra', x: 0, y: 1250, w: 829, h: 422 },
+    { key: 'cream1', x: 0, y: 1251, w: 941, h: 421 },
+    { key: 'olive', x: 203, y: 1318, w: 738, h: 354 },
+    { key: 'green', x: 0, y: 1456, w: 941, h: 216 },
+  ],
+};
+// The waves rise about 100 ms apart, ground first, so each band comes up from behind the one in front
+const WAVES: LayerKey[] = ['green', 'cream2', 'olive', 'cream1', 'terra'];
 
-const ART = {
+const ART: Record<'light' | 'dark', Partial<Record<LayerKey | 'mark' | 'word', number>>> = {
   light: {
-    logo: require('@/assets/logo/logo-horizontal-green.png'),
-    dots: require('@/assets/splash/splash2-dots-light.png'),
-    blue: require('@/assets/splash/splash2-blue-light.png'),
-    clay: require('@/assets/splash/splash2-clay-light.png'),
-    orange: require('@/assets/splash/splash2-orange-light.png'),
-    terra: require('@/assets/splash/splash2-terra-light.png'),
-    cream: require('@/assets/splash/splash2-cream-light.png'),
-    green: require('@/assets/splash/splash2-green-light.png'),
+    mark: require('@/assets/splash/mark.png'),
+    word: require('@/assets/splash/wordmark-green.png'),
+      dots: require('@/assets/splash/splash3-dots-light.png'),
+      blue: require('@/assets/splash/splash3-blue-light.png'),
+      leaf: require('@/assets/splash/splash3-leaf-light.png'),
+      terra: require('@/assets/splash/splash3-terra-light.png'),
+      cream1: require('@/assets/splash/splash3-cream1-light.png'),
+      olive: require('@/assets/splash/splash3-olive-light.png'),
+      cream2: require('@/assets/splash/splash3-cream2-light.png'),
+      green: require('@/assets/splash/splash3-green-light.png'),
   },
   dark: {
-    logo: require('@/assets/logo/logo-horizontal-light.png'),
-    dots: require('@/assets/splash/splash2-dots-dark.png'),
-    blue: require('@/assets/splash/splash2-blue-dark.png'),
-    clay: require('@/assets/splash/splash2-clay-dark.png'),
-    orange: require('@/assets/splash/splash2-orange-dark.png'),
-    terra: require('@/assets/splash/splash2-terra-dark.png'),
-    cream: require('@/assets/splash/splash2-cream-dark.png'),
-    green: require('@/assets/splash/splash2-green-dark.png'),
+    mark: require('@/assets/splash/mark-light.png'),
+    word: require('@/assets/splash/wordmark-light.png'),
+      dots: require('@/assets/splash/splash3-dots-dark.png'),
+      blue: require('@/assets/splash/splash3-blue-dark.png'),
+      leaf: require('@/assets/splash/splash3-leaf-dark.png'),
+      terra: require('@/assets/splash/splash3-terra-dark.png'),
+      cream1: require('@/assets/splash/splash3-cream1-dark.png'),
+      olive: require('@/assets/splash/splash3-olive-dark.png'),
+      green: require('@/assets/splash/splash3-green-dark.png'),
   },
 };
-// The logo file is 1028 x 222
-const LOGO_RATIO = 1028 / 222;
-const LOGO_MAX_W = 280;
+// The mark (255 x 211) and wordmark (723 x 163) cut from the official logo file
+const MARK_RATIO = 255 / 211;
+const WORD_RATIO = 723 / 163;
 
 const HOLD_MS = { full: 400, quick: 160 };
 const easeOut = Easing.out(Easing.cubic);
@@ -87,7 +105,8 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
   const naturalSpace = box.height - (ART_H - ART_TOP) * scale;
   const artDrop = Math.max(0, MIN_OPEN_SPACE - naturalSpace);
   const openSpace = naturalSpace + artDrop;
-  const logoW = Math.min(LOGO_MAX_W, box.width * 0.72);
+  const wordW = Math.min(240, box.width * 0.58);
+  const markW = wordW * 0.42;
   // The full sequence plays on the first open of the day; quick and Reduce Motion show the finished art
   const animate = variant === 'full' && !reduced;
 
@@ -95,7 +114,7 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
   const [v] = useState(() => ({
     logo: new Animated.Value(reduced ? 1 : 0),
     waves: WAVES.map(() => new Animated.Value(animate ? 0 : 1)),
-    arch: new Animated.Value(animate ? 0 : 1),
+    details: new Animated.Value(animate ? 0 : 1),
     out: new Animated.Value(1),
   }));
 
@@ -109,11 +128,7 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
     const to = (value: Animated.Value, duration: number, delay: number) =>
       Animated.timing(value, { toValue: 1, duration, delay, easing: easeOut, useNativeDriver });
     const sequence = animate
-      ? Animated.parallel([
-          to(v.logo, 400, 0),
-          ...v.waves.map((w, i) => to(w, 520, 200 + i * 100)),
-          to(v.arch, 450, 650),
-        ])
+      ? Animated.parallel([to(v.logo, 400, 0), ...v.waves.map((w, i) => to(w, 520, 200 + i * 100)), to(v.details, 450, 650)])
       : to(v.logo, 220, 0);
     sequence.start(finish);
     return () => sequence.stop();
@@ -127,8 +142,9 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
   const styleFor = (key: LayerKey) => {
     const wave = WAVES.indexOf(key);
     if (wave >= 0) return rise(v.waves[wave], 220 * scale + 40);
-    if (key === 'blue') return { opacity: v.arch, ...rise(v.arch, 24) };
-    return { opacity: v.arch }; // the dots fade in with the arch
+    if (key === 'dots') return { opacity: v.details };
+    // The blue sun and the leaves rise a little as they appear
+    return { opacity: v.details, ...rise(v.details, 24) };
   };
 
   return (
@@ -139,9 +155,9 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
       accessibilityRole="image"
       accessibilityLabel={firstName ? `Cuidance. Welcome back, ${firstName}` : 'Cuidance. Welcome back'}
     >
-      {/* The art keeps the concept's frame, scaled to the screen width and pinned to the bottom */}
+      {/* The art keeps the designs' frame, scaled to the screen width and pinned to the bottom */}
       <View style={[styles.art, { width: box.width, height: artHeight, bottom: -artDrop }]} pointerEvents="none">
-        {LAYERS.map((l) => (
+        {LAYERS[scheme].map((l) => (
           <Animated.Image
             key={l.key}
             source={art[l.key]}
@@ -152,18 +168,19 @@ export function AppSplash({ variant, firstName, onDone }: AppSplashProps) {
       </View>
 
       <Animated.View style={[styles.center, { height: openSpace, opacity: v.logo }, rise(v.logo, 8)]} pointerEvents="none">
-        <Image source={art.logo} style={{ width: logoW, height: logoW / LOGO_RATIO }} resizeMode="contain" />
+        <Image source={art.mark} style={{ width: markW, height: markW / MARK_RATIO }} resizeMode="contain" />
+        <Image source={art.word} style={{ width: wordW, height: wordW / WORD_RATIO, marginTop: space[8] }} resizeMode="contain" />
         <Text style={styles.hello}>{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</Text>
       </Animated.View>
     </Animated.View>
   );
 }
 
-const useStyles = makeStyles((c) =>
+const useStyles = makeStyles((c, g) =>
   StyleSheet.create({
-    // Warm Care, the same as the phone's own launch screen in app.json, so the hand-off is seamless
+    // The paper the designs were painted on, also used by the phone's own launch screen (app.json)
     root: {
-      backgroundColor: c.surfaceWarm,
+      backgroundColor: g.splashPage,
       overflow: 'hidden',
       zIndex: 10,
     },
@@ -179,7 +196,6 @@ const useStyles = makeStyles((c) =>
       right: 0,
       alignItems: 'center',
       justifyContent: 'center',
-      gap: space[24],
     },
     // The bigger Newsreader greeting Alyssa asked for on Nov 25
     hello: {
@@ -187,6 +203,7 @@ const useStyles = makeStyles((c) =>
       fontFamily: fontFamily.display,
       color: c.ink,
       textAlign: 'center',
+      marginTop: space[24],
       paddingHorizontal: layout.screenEdge,
     },
   }),
