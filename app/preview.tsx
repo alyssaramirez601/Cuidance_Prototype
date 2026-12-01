@@ -42,7 +42,7 @@ export default function PreviewScreen() {
     // Dec 1 design from Alyssa: the Welcome page color, her sun arc top right (light only) and the hills along
     // the bottom, cut from her mockups
     return (
-      <Screen compact background={g.welcomePage}>
+      <Screen compact bleedBottom background={g.welcomePage}>
         {scheme === 'light' ? <Image source={topArt} style={styles.topArt} contentFit="cover" accessible={false} /> : <View style={styles.topSpace} />}
         <View style={styles.done}>
           <View style={[styles.doneIcon, { backgroundColor: scheme === 'light' ? c.brand : c.success }]}>

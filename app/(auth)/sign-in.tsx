@@ -63,7 +63,7 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen compact background={g.welcomePage}>
+    <Screen compact bleedBottom background={g.welcomePage}>
       {/* Dec 1 design: the Welcome collage at the top, with Back on it */}
       <View style={styles.hero}>
         <Image source={heroArt[scheme]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />

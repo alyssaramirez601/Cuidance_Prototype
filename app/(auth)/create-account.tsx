@@ -70,7 +70,7 @@ export default function CreateAccountScreen() {
   }
 
   return (
-    <Screen compact background={g.welcomePage}>
+    <Screen compact bleedBottom background={g.welcomePage}>
       <View style={styles.topBar}>
         {/* Dec 1 design: a plain Back on the page color, no bar behind it */}
         <Pressable
