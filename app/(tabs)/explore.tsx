@@ -58,6 +58,17 @@ const art = {
 const HERO_RATIO = 886 / 395;
 const FOR_YOU_RATIO = 864 / 350;
 const TILE_RATIO = 411 / 229;
+
+// The For you art runs from just inside the left edge to the screen's right edge. Sizes come from the
+// measured content width, and the card sits where the painted card is in the art
+function forYouBox(contentWidth: number) {
+  const width = contentWidth + (layout.screenEdge - 10) + layout.screenEdge;
+  return { width, height: width / FOR_YOU_RATIO };
+}
+function forYouCardBox(contentWidth: number) {
+  const { width, height } = forYouBox(contentWidth);
+  return { left: width * 0.021, top: height * 0.291, width: width * 0.935, height: height * 0.666 };
+}
 const LOGO_RATIO = 1028 / 222;
 // Logo version 4 full lockup minimum width, from CLAUDE.md
 const LOGO_WIDTH = 160;
@@ -70,6 +81,10 @@ function ExploreContent({ userId }: { userId: string }) {
   const look = art[scheme];
   const { state } = useProfileData(userId);
   const [query, setQuery] = useState('');
+  // Measured widths, in points. On iPhone, percentage widths with an aspect ratio collapsed the category
+  // tiles and pushed the For you card past the screen edge (Alyssa's Expo Go check, Dec 1)
+  const [gridWidth, setGridWidth] = useState(0);
+  const [rowWidth, setRowWidth] = useState(0);
 
   const answers = state.status === 'ready' ? state.data.answers : {};
   const areas = pickedAreas(answers);
@@ -182,9 +197,11 @@ function ExploreContent({ userId }: { userId: string }) {
               </ScrollView>
             </View>
           ) : (
-            <View style={styles.forYou}>
+            <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+            {rowWidth ? (
+            <View style={[styles.forYou, forYouBox(rowWidth)]}>
               <Image source={look.forYou} style={styles.forYouArt} contentFit="cover" accessible={false} />
-              <View style={styles.forYouCard}>
+              <View style={[styles.forYouCard, forYouCardBox(rowWidth)]}>
                 <View style={styles.forYouText}>
                   <Text style={styles.eyebrowLarge}>{exploreCopy.forYouEyebrow}</Text>
                   <Text style={styles.forYouPrompt}>{exploreCopy.forYouPrompt}</Text>
@@ -198,6 +215,8 @@ function ExploreContent({ userId }: { userId: string }) {
                   <Text style={styles.quizButtonText}>{exploreCopy.takeQuiz}</Text>
                 </Pressable>
               </View>
+            </View>
+            ) : null}
             </View>
           )}
 
@@ -223,8 +242,8 @@ function ExploreContent({ userId }: { userId: string }) {
             <Text style={styles.categoriesTitle} accessibilityRole="header">
               {exploreCopy.allCategories}
             </Text>
-            <View style={styles.grid}>
-              {tiles.map((tile) => {
+            <View style={styles.grid} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
+              {gridWidth ? tiles.map((tile) => {
                 const painted = look.tiles[tile.key];
                 return (
                   <Pressable
@@ -232,7 +251,7 @@ function ExploreContent({ userId }: { userId: string }) {
                     onPress={tile.go}
                     accessibilityRole="button"
                     accessibilityLabel={tile.label}
-                    style={({ pressed }) => [styles.tileWrap, pressed && styles.tilePressed]}
+                    style={({ pressed }) => [{ width: gridWidth / 2, height: gridWidth / 2 / TILE_RATIO }, pressed && styles.tilePressed]}
                   >
                     {painted ? (
                       <Image source={painted} style={styles.fill} contentFit="cover" accessible={false} />
@@ -244,7 +263,7 @@ function ExploreContent({ userId }: { userId: string }) {
                     <Text style={styles.tileLabel}>{tile.label}</Text>
                   </Pressable>
                 );
-              })}
+              }) : null}
             </View>
           </View>
           <View style={styles.section}>
@@ -377,8 +396,6 @@ const useStyles = makeStyles((c, g) => {
   forYou: {
     marginTop: -space[48],
     marginLeft: -(layout.screenEdge - 10),
-    marginRight: -layout.screenEdge,
-    aspectRatio: FOR_YOU_RATIO,
   },
   forYouArt: {
     position: 'absolute',
@@ -389,10 +406,6 @@ const useStyles = makeStyles((c, g) => {
   },
   forYouCard: {
     position: 'absolute',
-    left: '2.1%',
-    top: '29.1%',
-    width: '93.5%',
-    height: '66.6%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[8],
@@ -464,10 +477,6 @@ const useStyles = makeStyles((c, g) => {
     letterSpacing: -0.5,
     color: ink,
     marginTop: space[4],
-  },
-  tileWrap: {
-    width: '50%',
-    aspectRatio: TILE_RATIO,
   },
   tilePressed: {
     transform: [{ scale: 0.96 }],

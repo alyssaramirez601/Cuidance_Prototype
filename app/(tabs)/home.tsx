@@ -209,16 +209,16 @@ function PromoCarousel() {
         onScroll={(e) => cardWidth && setPage(Math.round(e.nativeEvent.contentOffset.x / cardWidth))}
         scrollEventThrottle={64}
       >
-        {cards.map((card) => (
+        {cardWidth === 0 ? null : cards.map((card) => (
           <Pressable
             key={card.key}
             onPress={card.go}
             accessibilityRole="button"
             accessibilityLabel={`${card.eyebrow}. ${card.title}`}
-            style={[styles.promoPage, { width: cardWidth || undefined }]}
+            style={[styles.promoPage, { width: cardWidth }]}
           >
-            <View style={[styles.promoCard, { backgroundColor: card.tint, boxShadow: g.shadowLift }]}>
-            <View style={styles.promoText}>
+            <View style={[styles.promoCard, { width: cardWidth - space[8], backgroundColor: card.tint, boxShadow: g.shadowLift }]}>
+            <View style={[styles.promoText, { width: (cardWidth - space[8]) * 0.62 }]}>
               <Text style={[styles.promoEyebrow, card.key === 'workshops' && styles.promoPartner]}>{card.eyebrow}</Text>
               <Text style={styles.promoTitle}>{card.title}</Text>
               <View style={styles.promoButton}>
@@ -226,7 +226,8 @@ function PromoCarousel() {
                 <Icon name="arrow" size={sizes.icon.small} color={c.onBrand} />
               </View>
             </View>
-            {card.art ? <Image source={card.art} style={styles.promoArt} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
+            {/* Every size in points, nothing left to flex: on iPhone the text took the whole card and pushed the art out */}
+            {card.art ? <Image source={card.art} style={[styles.promoArt, { width: (cardWidth - space[8]) * 0.38 }]} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
             </View>
           </Pressable>
         ))}
@@ -551,7 +552,6 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     overflow: 'hidden',
   },
   promoText: {
-    flex: 3,
     gap: space[8],
     padding: space[16],
     justifyContent: 'center',
@@ -586,7 +586,8 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     color: c.onBrand,
   },
   promoArt: {
-    flex: 2,
+    alignSelf: 'flex-end',
+    height: space[48] * 3,
   },
   dots: {
     flexDirection: 'row',

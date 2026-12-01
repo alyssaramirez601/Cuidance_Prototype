@@ -18,12 +18,15 @@ type ScreenProps = {
   background?: string;
   // For pages that jump to a section, like the product page's section tabs
   scrollRef?: RefObject<ScrollViewInstance | null>;
+  // Lets art pinned at the bottom run under the phone's home bar instead of stopping above it
+  // (Sign in, Create account and the preview end, Dec 1). The pinned art keeps text clear of it
+  bleedBottom?: boolean;
 };
 
-export function Screen({ children, centered = false, footer, compact = false, footerDivider = true, background, scrollRef }: ScreenProps) {
+export function Screen({ children, centered = false, footer, compact = false, footerDivider = true, background, scrollRef, bleedBottom = false }: ScreenProps) {
   const styles = useStyles();
   return (
-    <SafeAreaView style={[styles.safe, background ? { backgroundColor: background } : null]}>
+    <SafeAreaView edges={bleedBottom ? ['top', 'left', 'right'] : undefined} style={[styles.safe, background ? { backgroundColor: background } : null]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           ref={scrollRef}
