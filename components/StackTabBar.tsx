@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 // Which tab a page outside the tab group belongs to (Alyssa, Dec 1: the bar should always be there).
 // Quiz questions, Getting started and the signed-out screens are left out: they're one-view flows
 // with their own way out ("Save and exit")
-function tabFor(path: string): TabId | null {
+export function tabFor(path: string): TabId | null {
   if (path.startsWith('/explore/') || path === '/search') return 'explore';
   if (path.startsWith('/saved/')) return 'saved';
   if (path.startsWith('/shop/')) return 'shop';

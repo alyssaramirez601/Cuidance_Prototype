@@ -1,6 +1,9 @@
 import type { ReactNode, RefObject } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { tabFor } from '@/components/StackTabBar';
 
 import { layout, space, stroke } from '@/constants/tokens';
 import { makeStyles } from '@/hooks/useTheme';
@@ -25,8 +28,11 @@ type ScreenProps = {
 
 export function Screen({ children, centered = false, footer, compact = false, footerDivider = true, background, scrollRef, bleedBottom = false }: ScreenProps) {
   const styles = useStyles();
+  // The tab bar under pages like the result already keeps clear of the home bar, so a second bottom
+  // inset here would leave an empty strip above it (Dec 1)
+  const tabBarBelow = tabFor(usePathname()) !== null;
   return (
-    <SafeAreaView edges={bleedBottom ? ['top', 'left', 'right'] : undefined} style={[styles.safe, background ? { backgroundColor: background } : null]}>
+    <SafeAreaView edges={bleedBottom || tabBarBelow ? ['top', 'left', 'right'] : undefined} style={[styles.safe, background ? { backgroundColor: background } : null]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           ref={scrollRef}

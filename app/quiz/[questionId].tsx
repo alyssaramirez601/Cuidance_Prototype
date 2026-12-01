@@ -120,7 +120,8 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
   );
 
   return (
-    <Screen compact footer={footer} footerDivider={false}>
+    // With the strip showing, it runs under the home bar so there's no empty band below it (Dec 1)
+    <Screen compact footer={footer} footerDivider={false} bleedBottom={showFooterArt}>
       <View style={styles.topBar}>
         <Pressable
           onPress={leaveQuiz}
