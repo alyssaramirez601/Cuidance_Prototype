@@ -32,3 +32,15 @@ Each board in Saved now has an optional note (up to 500 characters, `boards.note
 - Category pages read the shared category tree, so the app and the admin list the same categories.
 - Every partner item shows Partner content or Sponsored.
 - Help and support answers the Account Support request types (can't access account, privacy question, update details, guest preview). Sending a request to the team isn't connected yet.
+
+## Added later on Dec 1: content the app now reads from the admin
+
+The app now copies two admin files into `data/adminContent.ts`: `guidance-content.ts` and `partner-highlights.ts`.
+- **Guidance:** Education shows only the guidance marked **Published** (g1, g3, g5 and g8 right now). Each one shows its summary and a note that the full article is still being written. To show g2, g4, g6 or g7, publish it in the admin and let Alyssa know so the copy can be refreshed.
+- **Product "Related guidance":** each row opens that guidance page. Rows that point to unpublished guidance are hidden. The two educational links point to the app's own articles: e1 to "Ingredient lists, in plain language" and e2 to "How to read a product label."
+- **Partner Highlights on Home:** shows only the items marked **Approved** (ph1, ph3 and ph5). The chips filter by the admin's two labels.
+
+**Please add to the admin:**
+1. The app's 6 written Education articles, so the admin has every guidance item: "How to read a product label," "Ingredient lists, in plain language," "Trying a new product," "Shades for every skin tone," "Hair dye and heat smoothing safety" and "Testing a new body product." They're in `data/education.ts`, with their sources.
+2. A body text field for guidance, so the app can show full articles instead of summaries.
+3. Partner workshops, offers and collections. The Partners tab still uses the app's sample file `data/partnerContent.ts`, because the admin doesn't have these yet.

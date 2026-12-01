@@ -160,12 +160,14 @@ export const ingredientsCopy = {
 };
 
 export const educationCopy = {
+  fromAdminNote: 'This is a summary. The full article is still being written and reviewed.',
+  byLine: (source: string) => `From ${source}`,
   featured: 'Featured',
   title: 'Education',
   intro: 'Search articles, how-to guides, and explainers',
   all: 'All',
   kinds: ['All', 'Articles', 'How-to guides', 'Explainers'],
-  readTime: (minutes: number) => `${minutes} min read`,
+  readTime: (minutes?: number) => (minutes ? `${minutes} min read` : 'Short summary'),
   sourcesTitle: 'Sources',
   notFoundTitle: 'Article not found',
   notFoundBody: 'This article may have moved.',

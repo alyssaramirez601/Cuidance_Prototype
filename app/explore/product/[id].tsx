@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ProductActions } from '@/components/ProductActions';
 import { ShadePicker } from '@/components/ShadePicker';
 import { productShades } from '@/data/shades';
+import { articleIdForGuidance } from '@/data/education';
 import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -332,9 +333,19 @@ function ProductContent({ productId, userId }: { productId: string; userId?: str
             <Text style={styles.sectionTitle} accessibilityRole="header">
               {productCopy.relatedTitle}
             </Text>
-            {lib.links.map((l) => (
-              <ListRow key={l.title} label={l.title} onPress={() => router.push(l.group === 'quiz' ? '/quiz/q1_areas' : '/explore/education')} />
-            ))}
+            {/* Admin guidance that isn't published yet has no page, so its row is left out */}
+            {lib.links
+              .filter((l) => l.group === 'quiz' || articleIdForGuidance(l.id))
+              .map((l) => (
+                <ListRow
+                  key={l.id}
+                  label={l.title}
+                  onPress={() => {
+                    const articleId = articleIdForGuidance(l.id);
+                    router.push(articleId ? `/explore/article/${articleId}` : '/quiz/q1_areas');
+                  }}
+                />
+              ))}
           </View>
         ) : null}
       </View>

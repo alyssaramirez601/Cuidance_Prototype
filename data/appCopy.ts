@@ -148,7 +148,7 @@ export const homeCopy = {
   attributesDetail: 'See what shapes your guidance',
   guidesTitle: 'Guides and tips',
   seeAll: 'See all',
-  readTime: (minutes: number) => `${minutes} min read`,
+  readTime: (minutes?: number) => (minutes ? `${minutes} min read` : 'Short summary'),
   // Home v2 (Alyssa, Nov 25, 2026)
   careTitle: 'Your care, at a glance',
   viewAll: 'View all',
@@ -163,9 +163,12 @@ export const homeCopy = {
 // The note line makes sure nobody mistakes these for real products
 export const partnerPlaceholders = {
   title: 'Partner Highlights',
-  // Dec 1 (Alyssa): no store words like "Best sellers" or "New arrivals", since Cuidance doesn't sell
-  filters: ['Today’s trends', 'Most saved', 'Just added'],
-  note: 'Sample partner content. Cuidance has no real partnerships yet.',
+  // Dec 1 (Alyssa): the items come from the Admin Web, so the chips filter by its two labels
+  filters: ['All', 'Partner content', 'Sponsored'],
+  noneYet: 'Nothing approved here yet.',
+  noPreview: 'The partner’s preview for this piece isn’t ready yet.',
+  fromLine: (partner: string, disclosure: string) => `${partner} · ${disclosure}`,
+  note: 'Sample partner content from the Admin Web. Cuidance has no real partnerships yet.',
   seeAll: 'See all in Partners',
 };
 

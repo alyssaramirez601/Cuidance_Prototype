@@ -23,6 +23,7 @@ import { ProductTile } from '@/components/ProductTile';
 import { Screen } from '@/components/Screen';
 import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
+import { Sheet } from '@/components/Sheet';
 import { Skeleton } from '@/components/Skeleton';
 import { SwipeRow } from '@/components/SwipeRow';
 import { layout, letterSpacing, radius, sizes, space, stroke, type } from '@/constants/tokens';
@@ -32,6 +33,7 @@ import { departments } from '@/data/categories';
 import { articles } from '@/data/education';
 import { exploreCopy, productsCopy } from '@/data/exploreCopy';
 import { careArt, featureArt, headerArt, homeArtRatio, homeCareDepartments, partnerArt } from '@/data/homeArt';
+import { adminHighlights } from '@/data/adminContent';
 import { partnerProducts } from '@/data/partnerContent';
 import { useAuth } from '@/hooks/useAuth';
 import { firstNameFrom } from '@/lib/auth';
@@ -442,7 +444,12 @@ function PartnerHighlights() {
   const styles = useStyles();
   const router = useRouter();
   const { scheme } = useTheme();
-  const [partnerFilter, setPartnerFilter] = useState(partnerPlaceholders.filters[1]);
+  const [partnerFilter, setPartnerFilter] = useState<string>(partnerPlaceholders.filters[0]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // The Admin Web's approved Partner Highlights (Dec 1). Drafts and items in review stay in the admin
+  const approved = adminHighlights.filter((h) => h.status === 'Approved');
+  const shown = partnerFilter === partnerPlaceholders.filters[0] ? approved : approved.filter((h) => h.label === partnerFilter);
+  const opened = approved.find((h) => h.id === openId);
   return (
     <>
       <View style={styles.partnerHead}>
@@ -468,18 +475,29 @@ function PartnerHighlights() {
         ))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cardRow}>
-        {partnerProducts.slice(0, 3).map((product) => (
+        {shown.length === 0 ? <Text style={styles.placeholderNote}>{partnerPlaceholders.noneYet}</Text> : null}
+        {shown.map((item, i) => (
           <PartnerHighlightCard
-            key={product.id}
-            brand={product.brand}
-            name={product.name}
-            image={product.image}
-            onPress={() => router.push({ pathname: '/shop/product/[id]', params: { id: product.id } })}
+            key={item.id}
+            brand={item.partner}
+            name={item.title}
+            image={partnerProducts[i % partnerProducts.length]?.image}
+            onPress={() => setOpenId(item.id)}
           />
         ))}
       </ScrollView>
       <Text style={styles.placeholderNote}>{partnerPlaceholders.note}</Text>
       <ListRow label={partnerPlaceholders.seeAll} onPress={() => router.navigate('/shop')} />
+      <Sheet visible={!!opened} title={opened?.preview?.title ?? opened?.title ?? ''} onClose={() => setOpenId(null)}>
+        {opened ? (
+          <View style={styles.highlightSheet}>
+            <DisclosureLabel type={opened.label === 'Sponsored' ? 'sponsored' : 'partner'} />
+            <Text style={styles.highlightBody}>{opened.preview?.text ?? partnerPlaceholders.noPreview}</Text>
+            <Text style={styles.placeholderNote}>{partnerPlaceholders.fromLine(opened.partner, opened.disclosureType)}</Text>
+            {opened.sourceApproval ? <Text style={styles.placeholderNote}>{opened.sourceApproval}</Text> : null}
+          </View>
+        ) : null}
+      </Sheet>
     </>
   );
 }
@@ -505,6 +523,13 @@ function HomeSkeleton() {
 }
 
 const useStyles = makeStyles((c, g) => StyleSheet.create({
+  highlightSheet: {
+    gap: space[12],
+  },
+  highlightBody: {
+    ...type.body,
+    color: c.ink,
+  },
   chipRow: {
     gap: space[8],
     paddingHorizontal: layout.screenEdge,

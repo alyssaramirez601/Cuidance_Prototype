@@ -6,6 +6,7 @@
 import type { CareArea } from '@/data/outcomeTypes';
 import { emergencyLine } from '@/data/safety';
 import { labelGuide } from '@/data/labelGuide';
+import { adminGuidance } from '@/data/adminContent';
 
 // Matches the Admin Web's Guidance Content types (Dec 1): Educational article, How-to guide, Explainer
 // Same three labels as the Admin Web's guidance types
@@ -16,7 +17,10 @@ export type Article = {
   title: string;
   area: CareArea;
   kind: ArticleKind;
-  minutes: number;
+  // Admin Web guidance has no read time yet, so it's left out rather than guessed
+  minutes?: number;
+  // Set for guidance that comes from the Admin Web, which only has a summary so far
+  fromAdmin?: { source: string };
   paragraphs: string[];
   // Kept visible on its own, never folded into the paragraphs
   safety?: string;
@@ -25,7 +29,7 @@ export type Article = {
   sources: { title: string; url: string }[];
 };
 
-export const articles: Article[] = [
+const writtenArticles: Article[] = [
   {
     id: 'read-a-label',
     title: 'How to read a product label',
@@ -145,3 +149,31 @@ export const articles: Article[] = [
     ],
   },
 ];
+
+const AREA_FOR: Record<string, CareArea> = { Skin: 'skin', Hair: 'hair', Makeup: 'makeup', Body: 'body' };
+
+// The Admin Web's published guidance (Dec 1). Only its title, summaries and type exist, so the article
+// shows those and says the full article is on its way, instead of new advice written here
+const adminArticles: Article[] = adminGuidance
+  .filter((g) => g.status === 'Published')
+  .map((g) => ({
+    id: `admin-${g.id}`,
+    title: g.title,
+    area: AREA_FOR[g.careArea] ?? 'products',
+    kind: g.type,
+    paragraphs: [g.summary, g.longSummary].filter(Boolean),
+    codes: [],
+    sources: [],
+    fromAdmin: { source: g.source },
+  }));
+
+export const articles: Article[] = [...writtenArticles, ...adminArticles];
+
+// Where a product's "Related guidance" row goes. Admin guidance opens its own page; the admin's two
+// educational links open the written article that covers the same thing
+export function articleIdForGuidance(id: string): string | null {
+  if (id === 'e1') return 'ingredient-lists';
+  if (id === 'e2') return 'read-a-label';
+  const article = adminArticles.find((a) => a.id === `admin-${id}`);
+  return article ? article.id : null;
+}

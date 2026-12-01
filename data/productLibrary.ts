@@ -7,7 +7,7 @@
 
 export type LibraryIngredient = { name: string; role: string; notes: string };
 export type LibraryClaim = { text: string; source: string };
-export type LibraryLink = { title: string; group: 'guide' | 'quiz' | 'edu' };
+export type LibraryLink = { id: string; title: string; group: 'guide' | 'quiz' | 'edu' };
 export type ShadeFamily = { family: string; shades: { name: string; undertone: string; isNew?: boolean }[] };
 export type LibraryEntry = {
   description: string;
@@ -93,6 +93,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Patch test first if your skin is sensitive. Shades vary.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -140,6 +141,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "A foundation isn't enough sun protection by itself. Pair it with a sunscreen.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -178,6 +180,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Silicone-based formula with plant extracts, including chamomile and licorice. Patch test first if your skin is sensitive.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -253,6 +256,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "SPF 15 in a foundation isn't enough sun protection by itself. Pair it with a sunscreen.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -296,6 +300,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "No warnings listed. No added fragrance, per the brand.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -338,6 +343,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Some shades contain carmine, a red color made from insects. The powder contains hydrolyzed silk. Ingredients vary by shade.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       }
@@ -377,10 +383,12 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Keep away from the eye area, per the brand.",
     "links": [
       {
+        "id": "g4",
         "title": "Choosing makeup coverage and shade family",
         "group": "guide"
       },
       {
+        "id": "e2",
         "title": "What \"fragrance-free\" means on a label",
         "group": "edu"
       }
@@ -428,6 +436,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Reapply every 2 hours.",
     "links": [
       {
+        "id": "e2",
         "title": "What \"fragrance-free\" means on a label",
         "group": "edu"
       }
@@ -470,6 +479,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains no sunscreen. Pair it with SPF during the day.",
     "links": [
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }
@@ -518,10 +528,12 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains tea tree and niacinamide, which some sensitive skin reacts to. Some reviewers report breakouts. Patch test first.",
     "links": [
       {
+        "id": "g1",
         "title": "Understanding sensitive skin",
         "group": "guide"
       },
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }
@@ -569,10 +581,12 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains honey and propolis, which some people react to. Patch test first.",
     "links": [
       {
+        "id": "g1",
         "title": "Understanding sensitive skin",
         "group": "guide"
       },
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }
@@ -663,6 +677,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Makes skin more sensitive to the sun, so wear sunscreen while using it and for a week after. Don't use on sensitive, peeling or broken skin, keep away from the eyes, and don't layer with other acids or strong retinoids, per the brand.",
     "links": [
       {
+        "id": "e1",
         "title": "How to read an ingredient list",
         "group": "edu"
       }
@@ -711,6 +726,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains kojic acid and arbutin. Patch test first and apply only under the eyes.",
     "links": [
       {
+        "id": "e1",
         "title": "How to read an ingredient list",
         "group": "edu"
       }
@@ -744,10 +760,12 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Only three ingredients. For a rash, eczema or another skin condition, check with a doctor before relying on it.",
     "links": [
       {
+        "id": "g1",
         "title": "Understanding sensitive skin",
         "group": "guide"
       },
       {
+        "id": "e2",
         "title": "What \"fragrance-free\" means on a label",
         "group": "edu"
       }
@@ -782,10 +800,12 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance and wheat protein. Skip conditioner before applying, per the brand.",
     "links": [
       {
+        "id": "g2",
         "title": "Finding a starting point for textured hair",
         "group": "guide"
       },
       {
+        "id": "e1",
         "title": "How to read an ingredient list",
         "group": "edu"
       }
@@ -866,6 +886,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance and wheat and soy proteins. The brand suggests using it up to 3 nights a week.",
     "links": [
       {
+        "id": "g2",
         "title": "Finding a starting point for textured hair",
         "group": "guide"
       }
@@ -994,6 +1015,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance, wheat and soy proteins, and methylisothiazolinone, a preservative some people react to. Rinse right away if it gets in the eyes.",
     "links": [
       {
+        "id": "g2",
         "title": "Finding a starting point for textured hair",
         "group": "guide"
       }
@@ -1041,6 +1063,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance and sulfates. Rinse right away if it gets in the eyes.",
     "links": [
       {
+        "id": "g2",
         "title": "Finding a starting point for textured hair",
         "group": "guide"
       }
@@ -1085,6 +1108,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Growth claims come from the brand. Patch test on the scalp first.",
     "links": [
       {
+        "id": "g2",
         "title": "Finding a starting point for textured hair",
         "group": "guide"
       }
@@ -1156,6 +1180,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance.",
     "links": [
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }
@@ -1195,6 +1220,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "No added fragrance, but citrus and cypress oils give it a scent and may bother sensitive skin. Contains almond oil.",
     "links": [
       {
+        "id": "e2",
         "title": "What \"fragrance-free\" means on a label",
         "group": "edu"
       }
@@ -1286,14 +1312,17 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Avoid the eye area, per the brand. For broken, infected or very irritated skin, check with a doctor first.",
     "links": [
       {
+        "id": "g1",
         "title": "Understanding sensitive skin",
         "group": "guide"
       },
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       },
       {
+        "id": "e2",
         "title": "What \"fragrance-free\" means on a label",
         "group": "edu"
       }
@@ -1341,6 +1370,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "For the body only, not the face, per the brand. Contains grapefruit and other citrus oils.",
     "links": [
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }
@@ -1384,6 +1414,7 @@ export const productLibrary: Record<string, LibraryEntry> = {
     "safety": "Contains fragrance and coconut oil. For external use only.",
     "links": [
       {
+        "id": "g5",
         "title": "Caring for your skin barrier",
         "group": "guide"
       }

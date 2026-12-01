@@ -68,6 +68,14 @@ export default function ArticleScreen() {
         </Text>
       ))}
 
+      {article.fromAdmin ? (
+        // Admin guidance only has a summary so far; say so plainly instead of filling it in
+        <View style={styles.comingNote}>
+          <Text style={styles.comingText}>{educationCopy.fromAdminNote}</Text>
+          {article.fromAdmin.source ? <Text style={styles.comingSource}>{educationCopy.byLine(article.fromAdmin.source)}</Text> : null}
+        </View>
+      ) : null}
+
       {article.safety ? (
         <View style={styles.safety} accessibilityRole="alert">
           <Icon name="alert" size={sizes.icon.medium} color={c.alert} />
@@ -75,6 +83,7 @@ export default function ArticleScreen() {
         </View>
       ) : null}
 
+      {article.sources.length ? (
       <View style={styles.sources}>
         <Text style={styles.heading} accessibilityRole="header">
           {educationCopy.sourcesTitle}
@@ -91,6 +100,7 @@ export default function ArticleScreen() {
           </Pressable>
         ))}
       </View>
+      ) : null}
     </Screen>
   );
 }
@@ -150,6 +160,20 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     ...type.body,
     color: c.ink,
     flex: 1,
+  },
+  comingNote: {
+    gap: space[4],
+    padding: layout.insideComponent,
+    borderRadius: radius.medium,
+    backgroundColor: c.surfaceWarm,
+  },
+  comingText: {
+    ...type.body,
+    color: c.ink,
+  },
+  comingSource: {
+    ...type.caption,
+    color: c.inkMuted,
   },
   sources: {
     gap: space[4],
