@@ -251,3 +251,18 @@ export const savedCopy = {
   notFoundTitle: 'We couldn’t find that saved result',
   notFoundBody: 'It may have been removed. Head back to Saved to see what’s there.',
 };
+
+// Guest preview of the Getting started questions (Alyssa, Dec 1). Says plainly that nothing is saved
+export const previewCopy = {
+  badge: 'Guest preview',
+  exit: 'Exit preview',
+  back: 'Back',
+  notSavedNote: 'This is a preview. Your answers aren’t saved until you create an account.',
+  doneTitle: 'That’s the start of your guidance',
+  doneBody: 'Create an account to answer the questions for the areas you picked, see guidance based on what you selected, and save it.',
+  doneNotSaved: 'Your preview answers weren’t saved. You’ll answer these four again after you create your account.',
+  createAccount: 'Create account',
+  signIn: 'Sign in',
+  backToWelcome: 'Back to Welcome',
+  tryQuiz: 'Try the quiz first',
+};

@@ -18,10 +18,11 @@ const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 // Same collage strip as Create account; the Week 8 Sign in design uses the same artwork
 // Dec 1 design: the collage strip cut from Alyssa's new Sign in designs, one per mode
 const footerArt = {
-  light: require('@/assets/welcome/auth-footer-light.png'),
-  dark: require('@/assets/welcome/auth-footer-dark.png'),
+  light: require('@/assets/welcome/signin-footer-light.png'),
+  dark: require('@/assets/welcome/signin-footer-dark.png'),
 };
-const FOOTER_RATIO = 816 / 188;
+// Dec 1: recut from Alyssa's fixed mockups so the arch is whole. Each mode has its own crop
+const FOOTER_RATIO = { light: 816 / 189, dark: 816 / 232 };
 const heroArt = {
   light: require('@/assets/welcome/hero-light.png'),
   dark: require('@/assets/welcome/hero-dark.png'),
@@ -148,7 +149,7 @@ export default function SignInScreen() {
       </Pressable>
 
       {/* Pinned to the bottom edge, so there's no empty band under it on tall phones */}
-      <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} />
+      <Image source={footerArt[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="bottom" accessible={false} />
     </Screen>
   );
 }
@@ -206,6 +207,5 @@ const useStyles = makeStyles((c, g) => StyleSheet.create({
     marginTop: 'auto',
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
-    aspectRatio: FOOTER_RATIO,
   },
 }));

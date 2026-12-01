@@ -63,6 +63,7 @@ function RootNavigator() {
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)/create-account" />
           <Stack.Screen name="(auth)/sign-in" />
+          <Stack.Screen name="preview" />
         </Stack.Protected>
         {/* Signed-in people can only reach these screens */}
         <Stack.Protected guard={!!session}>

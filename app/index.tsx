@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { colors, fontFamily, layout, letterSpacing, radius, space, type } from '@/constants/tokens';
 import { makeStyles, useTheme } from '@/hooks/useTheme';
+import { previewCopy } from '@/data/appCopy';
 
 // Dec 1 Welcome revamp (Alyssa's light and dark designs). The painted hero, the underline under "you"
 // and the three tiles are cut from her design files, not redrawn. The logo is the real logo file on top
@@ -84,6 +85,8 @@ export default function WelcomeScreen() {
 
       <View style={styles.actions}>
         <Button label="Create account" lightColors onPress={() => router.push('/create-account')} />
+        {/* Keeps the "Try the quiz first" promise above: a guest preview of the four Getting started questions */}
+        <Button label={previewCopy.tryQuiz} style="secondary" lightColors onPress={() => router.push('/preview')} />
         <Pressable
           onPress={() => router.push('/sign-in')}
           accessibilityRole="link"
@@ -180,8 +183,9 @@ const useStyles = makeStyles((c, g) => {
       ...type.caption,
       color: dark ? colors.dark.ink : c.inkMuted,
     },
+    // Room between the two buttons (Alyssa, Dec 1); the Sign in link keeps its own 44 high touch area
     actions: {
-      gap: space[4],
+      gap: space[12],
     },
     link: {
       minHeight: layout.minTouchTarget,
