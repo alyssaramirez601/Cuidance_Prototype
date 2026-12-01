@@ -8,7 +8,8 @@ import { emergencyLine } from '@/data/safety';
 import { labelGuide } from '@/data/labelGuide';
 
 // Matches the Admin Web's Guidance Content types (Dec 1): Educational article, How-to guide, Explainer
-export type ArticleKind = 'Article' | 'How-to guide' | 'Explainer';
+// Same three labels as the Admin Web's guidance types
+export type ArticleKind = 'Educational article' | 'How-to guide' | 'Explainer';
 
 export type Article = {
   id: string;
@@ -47,7 +48,7 @@ export const articles: Article[] = [
     id: 'ingredient-lists',
     title: 'Ingredient lists, in plain language',
     area: 'products',
-    kind: 'Article',
+    kind: 'Educational article',
     minutes: 2,
     paragraphs: [
       'A product’s ingredient list explains what is included, but it does not establish how it will feel or work for you.',
@@ -90,7 +91,7 @@ export const articles: Article[] = [
     id: 'shades-every-tone',
     title: 'Shades for every skin tone',
     area: 'makeup',
-    kind: 'Article',
+    kind: 'Educational article',
     minutes: 2,
     paragraphs: [
       'Every depth has a range of undertones, from pink or red to golden, neutral and olive. Compare depth first, then color direction.',

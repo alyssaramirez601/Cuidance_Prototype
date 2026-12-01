@@ -51,7 +51,7 @@ export const helpCopy = {
   topics: [
     { id: 'access', title: 'I can’t get into my account', body: 'On Sign in, use Forgot password to get a reset link by email. If the email doesn’t arrive, check your spam folder.', action: 'Go to Sign in', to: '/sign-in' },
     { id: 'privacy', title: 'A question about privacy settings', body: 'Your answers shape your guidance only. You can turn personalization and partner content on or off anytime.', action: 'Open Privacy & trust', to: '/profile/privacy' },
-    { id: 'details', title: 'Update my account details', body: 'Change your name, password or appearance in Account settings.', action: 'Open Account settings', to: '/profile/account' },
+    { id: 'details', title: 'Update my account details', body: 'Change your name or password in Account settings. Light and dark mode are under Profile › Appearance.', action: 'Open Account settings', to: '/profile/account' },
     { id: 'guest', title: 'A question about the guest preview', body: 'In the guest preview you can try the quiz and explore, but nothing is saved until you create an account.', action: 'Create an account', to: '/create-account' },
   ],
   stillNeed: 'Still need help? Email the Cuidance team and we’ll get back to you.',
