@@ -16,9 +16,10 @@ type AnswerOptionProps = {
   indicator: AnswerOptionIndicator;
   // The chosen and disabled states are controlled by the screen. Pressed follows the real press
   state?: AnswerOptionState;
-  // card: the boxed Figma option. row: the Nov 20 redesign's editorial list, with a small letter in front
-  look?: 'card' | 'row';
-  // The letter in front of a row option, like "a"
+  // card: the boxed Figma option. row: the Nov 20 editorial list. pill: the Dec 1 blend (Ulta's quiz):
+  // a rounded answer with a check box that fills in Grounded Green when chosen
+  look?: 'card' | 'row' | 'pill';
+  // The letter in front of a row option, like "a" (no longer used by the quiz, Dec 1)
   letter?: string;
 };
 
@@ -31,6 +32,7 @@ const looks = (c: Palette) => ({
 
 // The mark inside the indicator and the thicker outline show the choice, so color is never the only signal
 export function AnswerOption(props: AnswerOptionProps) {
+  if (props.look === 'pill') return <AnswerPill {...props} />;
   return props.look === 'row' ? <AnswerRow {...props} /> : <AnswerCard {...props} />;
 }
 
@@ -71,6 +73,53 @@ function AnswerCard({ label, onPress, indicator, state = 'default' }: AnswerOpti
           </Animated.View>
         );
       }}
+    </Pressable>
+  );
+}
+
+// Dec 1 blend: a full-width pill. Chosen fills Grounded Green with a check in the box, so the check,
+// the fill and the box all show the choice, never color alone
+function AnswerPill({ label, onPress, indicator, state = 'default' }: AnswerOptionProps) {
+  const styles = useStyles();
+  const c = useColors();
+  const isRadio = indicator === 'radio';
+  const isDisabled = state === 'disabled';
+  const isSelected = state === 'selected';
+  const { bounceStyle, onPressIn, onPressOut } = usePressBounce(0.97);
+  const popStyle = usePop(isSelected);
+  const ink = isDisabled ? c.disabledInk : isSelected ? c.onBrand : c.ink;
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      disabled={isDisabled}
+      accessibilityRole={isRadio ? 'radio' : 'checkbox'}
+      accessibilityLabel={label}
+      accessibilityState={isRadio ? { selected: isSelected, disabled: isDisabled } : { checked: isSelected, disabled: isDisabled }}
+    >
+      {({ pressed }) => (
+        <Animated.View
+          style={[
+            styles.pill,
+            isSelected
+              ? { backgroundColor: c.brand, borderColor: c.brand }
+              : { backgroundColor: isDisabled ? c.disabledSurface : pressed ? c.background : c.surface, borderColor: c.border },
+            bounceStyle,
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.pillBox,
+              { borderRadius: isRadio ? radius.pill : radius.small, borderColor: isSelected ? c.onBrand : c.borderStrong },
+              popStyle,
+            ]}
+          >
+            {isSelected ? <Icon name="check" size={sizes.icon.small} color={c.onBrand} /> : null}
+          </Animated.View>
+          <Text style={[styles.label, styles.pillLabel, { color: ink }]}>{label}</Text>
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
@@ -133,6 +182,27 @@ function AnswerRow({ label, onPress, indicator, state = 'default', letter }: Ans
 }
 
 const useStyles = makeStyles((c) => StyleSheet.create({
+  pill: {
+    minHeight: layout.minTouchTarget + space[8],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    paddingHorizontal: space[16],
+    paddingVertical: space[8],
+    borderRadius: radius.pill,
+    borderWidth: stroke.default,
+  },
+  pillBox: {
+    width: sizes.answerIndicator,
+    height: sizes.answerIndicator,
+    borderWidth: stroke.strong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillLabel: {
+    flex: 1,
+    fontWeight: '600',
+  },
   line: {
     minHeight: layout.minTouchTarget + space[4],
     justifyContent: 'center',
