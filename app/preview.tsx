@@ -43,7 +43,7 @@ export default function PreviewScreen() {
     // the bottom, cut from her mockups
     return (
       <Screen compact bleedBottom background={g.welcomePage}>
-        {scheme === 'light' ? <Image source={topArt} style={styles.topArt} contentFit="cover" accessible={false} /> : <View style={styles.topSpace} />}
+        {scheme === 'light' ? <Image source={topArt} style={styles.topArt} contentFit="cover" accessible={false} accessibilityLabel="" /> : <View style={styles.topSpace} />}
         <View style={styles.done}>
           <View style={[styles.doneIcon, { backgroundColor: scheme === 'light' ? c.brand : c.success }]}>
             <Icon name="check" size={sizes.icon.large} color={scheme === 'light' ? c.onBrand : c.background} />
@@ -62,7 +62,7 @@ export default function PreviewScreen() {
             <Button label={previewCopy.backToWelcome} style="ghost" onPress={() => router.replace('/')} />
           </View>
         </View>
-        <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} />
+        <Image source={footerArt[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
       </Screen>
     );
   }

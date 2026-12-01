@@ -11,6 +11,7 @@ import { LoadError } from '@/components/LoadError';
 import { LoadingState } from '@/components/LoadingState';
 import { Appear } from '@/components/Appear';
 import { Screen } from '@/components/Screen';
+import { SectionHeader } from '@/components/SectionHeader';
 import { layout, radius, sizes, space, stroke, type } from '@/constants/tokens';
 import { makeStyles, useColors, useTheme } from '@/hooks/useTheme';
 import { profileArt, profileCopy } from '@/data/profileCopy';
@@ -58,19 +59,35 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
   }
 
   const name = state.status === 'ready' ? state.data.profile.displayName || fallbackName : fallbackName;
+  // Circles for the guidance itself, rows for everything else (Dec 1 audit)
   const grid: { label: string; art: ImageSource; to: Href }[] = [
     { label: profileCopy.grid.results, art: profileArt.banner, to: '/quiz/result' },
-    { label: profileCopy.grid.lists, art: profileArt.products, to: '/saved' },
     { label: profileCopy.grid.attributes, art: profileArt.attributes, to: '/profile/attributes' },
     { label: profileCopy.grid.history, art: profileArt.history, to: '/profile/history' },
-    { label: profileCopy.grid.notifications, art: profileArt.notifications, to: '/profile/notifications' },
-    { label: profileCopy.grid.privacy, art: profileArt.privacy, to: '/profile/privacy' },
   ];
-  const rows: { label: string; to: Href }[] = [
-    { label: profileCopy.rows.products, to: '/profile/products' },
-    { label: profileCopy.moreRows.appearance, to: '/profile/appearance' },
-    { label: profileCopy.rows.account, to: '/profile/account' },
-    { label: profileCopy.moreRows.help, to: '/profile/help' },
+  const groups: { title: string; rows: { label: string; to: Href }[] }[] = [
+    {
+      title: profileCopy.groups.activity,
+      rows: [
+        { label: profileCopy.grid.lists, to: '/saved' },
+        { label: profileCopy.rows.products, to: '/profile/products' },
+      ],
+    },
+    {
+      title: profileCopy.groups.privacy,
+      rows: [
+        { label: profileCopy.rows.privacy, to: '/profile/privacy' },
+        { label: profileCopy.rows.notifications, to: '/profile/notifications' },
+        { label: profileCopy.moreRows.appearance, to: '/profile/appearance' },
+      ],
+    },
+    {
+      title: profileCopy.groups.account,
+      rows: [
+        { label: profileCopy.rows.account, to: '/profile/account' },
+        { label: profileCopy.moreRows.help, to: '/profile/help' },
+      ],
+    },
   ];
 
   return (
@@ -97,22 +114,26 @@ function ProfileContent({ userId, email, fallbackName }: { userId: string; email
         <LoadError message={state.message} onRetry={retry} />
       ) : (
         <>
+          <SectionHeader title={profileCopy.groups.care} />
           <Appear order={1} style={styles.grid}>
             {grid.map((item) => (
               <Pressable key={item.label} onPress={() => router.push(item.to)} accessibilityRole="button" accessibilityLabel={item.label} style={styles.gridItem}>
                 <View style={[styles.gridCircle, { boxShadow: g.shadowLift }]}>
-                  <Image source={item.art} style={styles.gridArt} contentFit="cover" accessible={false} />
+                  <Image source={item.art} style={styles.gridArt} contentFit="cover" accessible={false} accessibilityLabel="" />
                 </View>
                 <Text style={styles.gridLabel}>{item.label}</Text>
               </Pressable>
             ))}
           </Appear>
           <PreferencesCard data={state.data} />
-          <View style={styles.rows}>
-            {rows.map((row) => (
-              <ListRow key={row.label} label={row.label} onPress={() => router.push(row.to)} />
-            ))}
-          </View>
+          {groups.map((group) => (
+            <View key={group.title} style={styles.rows}>
+              <SectionHeader title={group.title} />
+              {group.rows.map((row) => (
+                <ListRow key={row.label} label={row.label} onPress={() => router.push(row.to)} />
+              ))}
+            </View>
+          ))}
         </>
       )}
 

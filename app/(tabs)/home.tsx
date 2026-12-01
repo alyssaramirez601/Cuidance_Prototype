@@ -39,6 +39,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { firstNameFrom } from '@/lib/auth';
 import { articleArt, productsFor } from '@/lib/explore';
 import { homeDataFrom, homeState, type HomeData } from '@/lib/homeState';
+import { mayFit, sortProducts } from '@/lib/fit';
+import { loadSettings } from '@/lib/profile';
 import { loadAllAnswers } from '@/lib/quizAnswers';
 import { pickedAreas } from '@/lib/quizFlow';
 import { listSavedResults } from '@/lib/savedResults';
@@ -47,6 +49,8 @@ type State = { status: 'loading' } | { status: 'error'; message: string } | { st
 
 // Home shows the first three guides; "See all" opens every one in Education (Alyssa, Nov 25)
 const GUIDES_ON_HOME = 3;
+// Index of "Show Partner Highlights on Home" in privacyCopy.toggles
+const PARTNERS_ON_HOME = 1;
 // Text size where the four care tiles become a two-by-two grid
 const CARE_GRID_AT_FONT_SCALE = 1.3;
 
@@ -73,9 +77,16 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
   const router = useRouter();
   const { scheme } = useTheme();
   const [state, setState] = useState<State>({ status: 'loading' });
+  // Privacy & trust › "Show Partner Highlights on Home" (second toggle). On until someone turns it off
+  const [showPartners, setShowPartners] = useState(true);
 
   const load = useCallback(async () => {
-    const [answers, saved] = await Promise.all([loadAllAnswers(userId), listSavedResults(userId)]);
+    const [answers, saved, privacy] = await Promise.all([
+      loadAllAnswers(userId),
+      listSavedResults(userId),
+      loadSettings('privacy', userId),
+    ]);
+    setShowPartners(privacy[PARTNERS_ON_HOME] !== false);
     if (!answers.ok || !saved.ok) {
       setState({ status: 'error', message: homeCopy.loadError });
       return;
@@ -103,7 +114,6 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
       <SearchBar showIcons={false} />
       <Shortcuts />
       <CategoryChips />
-      <PromoCarousel />
     </>
   );
 
@@ -129,8 +139,12 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
   return (
     <Screen>
       {top}
+      {/* Dec 1 audit: personal guidance comes first, then learning, and partner content sits lower */}
       <Appear order={2}>
         <GuidanceFeature data={data} />
+      </Appear>
+      <Appear order={2} style={styles.section}>
+        <PromoCarousel showPartners={showPartners} />
       </Appear>
       <Appear order={3} style={styles.section}>
         <CareAreas />
@@ -159,9 +173,11 @@ function HomeContent({ userId, name }: { userId: string; name: string }) {
       <Appear order={7} style={styles.section}>
         <NeedGuidance />
       </Appear>
-      <Appear order={8} style={styles.partners}>
-        <PartnerHighlights />
-      </Appear>
+      {showPartners ? (
+        <Appear order={8} style={styles.partners}>
+          <PartnerHighlights />
+        </Appear>
+      ) : null}
     </Screen>
   );
 }
@@ -186,7 +202,7 @@ function CategoryChips() {
 
 // Dec 1 blend: Sephora's swipeable promo card, pointed at learning instead of sales.
 // The workshop card keeps its Partner label so it never reads as guidance
-function PromoCarousel() {
+function PromoCarousel({ showPartners }: { showPartners: boolean }) {
   const styles = useStyles();
   const c = useColors();
   const { g, scheme } = useTheme();
@@ -194,11 +210,12 @@ function PromoCarousel() {
   // Measured from the row itself: on the web the window is wider than the phone frame
   const [cardWidth, setCardWidth] = useState(0);
   const [page, setPage] = useState(0);
+  // Learning cards first and the labeled partner card last, or left out when Privacy & trust turns it off
   const cards = [
-    { key: 'workshops', eyebrow: homeCopy.promo.partnerTag, title: homeCopy.promo.workshops, button: homeCopy.promo.workshopsButton, tint: c.partnerSurface, art: partnerArt?.[scheme], go: () => router.navigate('/shop') },
     { key: 'ingredients', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.ingredients, button: homeCopy.promo.ingredientsButton, tint: c.successSurface, art: careArt.skin?.[scheme], go: () => router.push('/explore/ingredients') },
     { key: 'shades', eyebrow: homeCopy.promo.learnTag, title: homeCopy.promo.shades, button: homeCopy.promo.shadesButton, tint: c.surfaceWarm, art: careArt.makeup?.[scheme], go: () => router.push('/explore/article/shades-every-tone') },
-  ];
+    { key: 'workshops', eyebrow: homeCopy.promo.partnerTag, title: homeCopy.promo.workshops, button: homeCopy.promo.workshopsButton, tint: c.partnerSurface, art: partnerArt?.[scheme], go: () => router.navigate('/shop') },
+  ].filter((card) => showPartners || card.key !== 'workshops');
   return (
     <View style={styles.promoWrap} onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}>
       <ScrollView
@@ -227,7 +244,7 @@ function PromoCarousel() {
               </View>
             </View>
             {/* Every size in points, nothing left to flex: on iPhone the text took the whole card and pushed the art out */}
-            {card.art ? <Image source={card.art} style={[styles.promoArt, { width: (cardWidth - space[8]) * 0.38 }]} contentFit="contain" contentPosition="right bottom" accessible={false} /> : null}
+            {card.art ? <Image source={card.art} style={[styles.promoArt, { width: (cardWidth - space[8]) * 0.38 }]} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" /> : null}
             </View>
           </Pressable>
         ))}
@@ -347,7 +364,7 @@ function GuidanceFeature({ data }: { data: HomeData }) {
 function featureArtFor(area: Parameters<typeof featureArt>[0], scheme: 'light' | 'dark') {
   const art = featureArt(area);
   if (!art) return undefined;
-  return <Image source={art[scheme]} style={featureImageStyle} contentFit="cover" contentPosition="right bottom" accessible={false} />;
+  return <Image source={art[scheme]} style={featureImageStyle} contentFit="cover" contentPosition="right bottom" accessible={false} accessibilityLabel="" />;
 }
 
 const featureImageStyle = { width: '100%', height: '100%' } as const;
@@ -409,7 +426,8 @@ function PickUp({ data }: { data: HomeData }) {
 
 function ForYou({ data }: { data: HomeData }) {
   const router = useRouter();
-  const products = productsFor({ areas: pickedAreas(data.answers) }).slice(0, 8);
+  // Best fit first, and only the ones that may fit carry the tag (Dec 1)
+  const products = sortProducts(productsFor({ areas: pickedAreas(data.answers) }), 'fit', data.answers).slice(0, 8);
   const [first, ...rest] = products;
   return (
     <>
@@ -424,7 +442,7 @@ function ForYou({ data }: { data: HomeData }) {
           {rest.length ? (
             <SwipeRow title={productsCopy.forYou} header={<></>}>
               {rest.map((product) => (
-                <ProductTile key={product.id} product={product} width={150} fits onPress={() => router.push(`/explore/product/${product.id}`)} />
+                <ProductTile key={product.id} product={product} width={150} fits={mayFit(product, data.answers)} onPress={() => router.push(`/explore/product/${product.id}`)} />
               ))}
             </SwipeRow>
           ) : null}
@@ -461,7 +479,7 @@ function PartnerHighlights() {
         {/* Its own slot beside the title, never behind text. Shapes are TEMPORARY until partner-accent art arrives */}
         <View style={styles.partnerArt} accessible={false}>
           {partnerArt ? (
-            <Image source={partnerArt[scheme]} style={styles.featureImage} contentFit="cover" accessible={false} />
+            <Image source={partnerArt[scheme]} style={styles.featureImage} contentFit="cover" accessible={false} accessibilityLabel="" />
           ) : (
             <>
               <View style={styles.partnerSun} />

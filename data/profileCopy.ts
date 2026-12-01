@@ -41,6 +41,13 @@ export const profileCopy = {
     appearance: 'Appearance',
     help: 'Help and support',
   },
+  // Dec 1 audit: Profile in four groups, so the circles and the rows each have a clear job
+  groups: {
+    care: 'Your care',
+    activity: 'Your activity',
+    privacy: 'Privacy and preferences',
+    account: 'Account and support',
+  },
 };
 
 // Help and support (Dec 1). The Admin Web's Account Support handles these request types; until requests
@@ -95,7 +102,7 @@ export const privacyCopy = {
   toggles: ['Use my answers to personalize guidance', 'Show Partner Highlights on Home', 'Email guidance updates'],
   trustTitle: 'Trust & disclosure',
   privacyPolicy: 'Privacy policy',
-  review: 'Review settings',
+  review: 'Save privacy settings',
   saved: 'Privacy settings saved',
 };
 

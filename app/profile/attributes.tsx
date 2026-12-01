@@ -103,7 +103,7 @@ function AttributesContent({ userId }: { userId: string }) {
               <View key={group.key} style={styles.group}>
                 <View style={styles.groupHead}>
                   {profileArt.areas[group.key] ? (
-                    <Image source={profileArt.areas[group.key]} style={styles.areaArt} contentFit="contain" accessible={false} />
+                    <Image source={profileArt.areas[group.key]} style={styles.areaArt} contentFit="contain" accessible={false} accessibilityLabel="" />
                   ) : null}
                   <Text style={styles.groupTitle} accessibilityRole="header">
                     {group.title}

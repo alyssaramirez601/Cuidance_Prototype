@@ -31,7 +31,7 @@ export function CareAreaTile({ label, art, onPress }: CareAreaTileProps) {
         style={(state) => [styles.tile, isFocused(state) && styles.focused]}
       >
         <View style={styles.art}>
-          <Image source={art} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+          <Image source={art} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} accessibilityLabel="" />
         </View>
         <Text style={styles.label}>{label}</Text>
       </Pressable>

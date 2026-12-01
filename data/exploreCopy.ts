@@ -146,6 +146,7 @@ export const ingredientsCopy = {
   heading: 'What’s in it?',
   intro: 'Look up an ingredient to see what it does and how it relates to your guidance.',
   inputLabel: 'Ingredient name',
+  inputPlaceholder: 'Try glycerin or dimethicone',
   disclaimer: 'Ingredient information is for learning only and is not medical advice.',
   // New
   withNotes: 'Ingredients with reviewed notes',
@@ -165,6 +166,7 @@ export const educationCopy = {
   featured: 'Featured',
   title: 'Education',
   intro: 'Search articles, how-to guides, and explainers',
+  searchPlaceholder: 'Try labels or shades',
   all: 'All',
   kinds: ['All', 'Articles', 'How-to guides', 'Explainers'],
   readTime: (minutes?: number) => (minutes ? `${minutes} min read` : 'Short summary'),

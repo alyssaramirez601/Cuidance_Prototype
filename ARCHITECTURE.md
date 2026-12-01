@@ -94,6 +94,8 @@ Signed in
 
 Saved › Guidance reads `saved_results`. Saved › Products and Owned read `user_products` (saved, owned and the owned-product reflection). A saved partner product is stored as `partner:<id>` and can only be saved, not owned or pinned. Saved › Boards reads `boards` and `board_pins` (a pin is a product, article or saved result; Add to board lives on product and article pages). Boards replace Routines, and each board has an optional `note` (Dec 1, Saved Routine Notes). Scan's Add manually writes to `product_submissions` for review in the Admin Web, and Profile › Products you added reads them back with their status. Partners and Home's Partner Highlights read the local sample file `data/partnerContent.ts` (no partner table yet). Product pages read `data/productLibrary.ts`, a copy of the Admin Web's Product Library (claims, safety note, description, links).
 
+Dec 1 polish: saving a result checks `saved_results` for the same result name and answers first, so an exact repeat isn't stored twice, and lists show each result once. "May fit you" (`lib/fit.ts`) uses the care area plus the details people gave (for example, Eyes or Finding shades). Home reads Privacy & trust's "Show Partner Highlights on Home" from the phone (`lib/profile.ts` settings) and hides partner content when it's off. "Use my answers to personalize guidance" and "Email guidance updates" are still saved only, not applied.
+
 ## 4. Where state lives
 
 - **Supabase holds the data:** who is signed in, their answers, and their saved results. If it matters after the app closes, it lives in Supabase.

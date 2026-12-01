@@ -37,10 +37,10 @@ export function CollageHeader({ title, intro, variant, art, children }: CollageH
       ))}
       {art ? (
         <View style={styles.artWindow}>
-          <Image source={art} style={styles.art} contentFit="cover" accessible={false} />
+          <Image source={art} style={styles.art} contentFit="cover" accessible={false} accessibilityLabel="" />
         </View>
       ) : null}
-      <Image source={GRAIN} style={styles.grain} contentFit="cover" accessible={false} />
+      <Image source={GRAIN} style={styles.grain} contentFit="cover" accessible={false} accessibilityLabel="" />
 
       <View style={styles.text}>
         <Text style={[styles.title, { color: ink }]} accessibilityRole="header">

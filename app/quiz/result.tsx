@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AnswerTag } from '@/components/AnswerTag';
@@ -26,7 +26,7 @@ import type { GuidanceResult, ResultPoint } from '@/lib/buildResult';
 import { hasResult } from '@/lib/buildResult';
 import type { SavedAnswers } from '@/lib/quizFlow';
 import { visibleQuestionIds, answerTags } from '@/lib/quizFlow';
-import { clearAnswers, saveResult } from '@/lib/results';
+import { clearAnswers, isResultSaved, saveResult } from '@/lib/results';
 import { RESULT_ART_RATIO, resultArtFor } from '@/lib/resultArt';
 
 // Three visible at once; the rest stay one tap deeper, never dropped
@@ -113,6 +113,17 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
   const useTabs = result.areas.length >= 3;
   const shownAreas = useTabs ? result.byArea.filter((item) => item.area === activeArea) : result.byArea;
   const tags = answerTags(answers);
+  // Coming back to a result that's already saved shows "Saved" instead of offering a second copy
+  useEffect(() => {
+    if (savedMode) return;
+    let live = true;
+    isResultSaved(userId, result.name.headline, answers).then((found) => {
+      if (live && found) setSaved(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId, result.name.headline, answers, savedMode]);
   const usedEvidence = evidenceOrder.filter((label) => result.evidence.some((item) => item.evidence === label));
 
   function openPoint(point: ResultPoint, title: string) {
@@ -169,7 +180,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
 
       {/* Dec 1 blend: the name sits on a Grounded Green guidance card with the result art on top */}
       <View style={[styles.guideCard, { boxShadow: g.shadowPaper }]}>
-        <Image source={resultArtFor(result.name.headline)} style={styles.hero} contentFit="cover" accessible={false} />
+        <Image source={resultArtFor(result.name.headline)} style={styles.hero} contentFit="cover" accessible={false} accessibilityLabel="" />
         <View style={styles.nameBlock}>
           <Text style={styles.eyebrow}>{resultLabels.eyebrow}</Text>
           <Text style={styles.headline} accessibilityRole="header">
@@ -190,6 +201,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
               onPress={handleChange}
               accessibilityRole="link"
               accessibilityLabel={resultLabels.editAnswers}
+              hitSlop={{ left: space[8], right: space[8] }}
               style={styles.editLink}
             >
               <Text style={styles.link}>{resultLabels.edit}</Text>
@@ -380,7 +392,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       ) : (
       <View style={styles.actions}>
         <Button
-          label={isSaving ? resultLabels.saving : resultLabels.save}
+          label={isSaving ? resultLabels.saving : saved ? resultLabels.alreadySaved : resultLabels.save}
           loading={isSaving}
           state={saved ? 'disabled' : undefined}
           onPress={handleSave}
@@ -391,7 +403,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       </View>
       )}
 
-      <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} />
+      <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
 
       <Sheet visible={sheet !== null} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>
         {sheet ? <SheetBody content={sheet} /> : null}

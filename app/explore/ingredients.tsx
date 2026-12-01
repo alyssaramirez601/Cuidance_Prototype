@@ -51,9 +51,9 @@ export default function IngredientsScreen() {
           </Text>
           <Text style={styles.heroBody}>{ingredientsCopy.intro}</Text>
         </View>
-        <Image source={heroArt[scheme]} style={styles.heroArt} contentFit="contain" contentPosition="right bottom" accessible={false} />
+        <Image source={heroArt[scheme]} style={styles.heroArt} contentFit="contain" contentPosition="right bottom" accessible={false} accessibilityLabel="" />
       </View>
-      <TextInput label={ingredientsCopy.inputLabel} value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
+      <TextInput label={ingredientsCopy.inputLabel} placeholder={ingredientsCopy.inputPlaceholder} value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
 
       {searching ? null : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.letters}>

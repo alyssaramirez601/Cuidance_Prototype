@@ -20,7 +20,7 @@ export function ArtFrame({ source, fit = 'cover', shape = 'rounded', style }: Ar
   const styles = useStyles();
   return (
     <View style={[styles.frame, shape === 'arch' && styles.arch, style]} accessible={false}>
-      <Image source={source} style={fit === 'cover' ? StyleSheet.absoluteFill : styles.contain} contentFit={fit} accessible={false} />
+      <Image source={source} style={fit === 'cover' ? StyleSheet.absoluteFill : styles.contain} contentFit={fit} accessible={false} accessibilityLabel="" />
     </View>
   );
 }

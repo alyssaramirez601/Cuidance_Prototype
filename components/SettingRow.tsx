@@ -1,7 +1,7 @@
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { layout, radius, sizes, space, type } from '@/constants/tokens';
+import { colors, layout, radius, sizes, space, type } from '@/constants/tokens';
 import { makeStyles, useColors } from '@/hooks/useTheme';
 
 type SettingRowProps = {
@@ -34,8 +34,11 @@ export function SettingRow({ icon, title, detail, value, onChange, tint }: Setti
         accessibilityLabel={title}
         accessibilityRole="switch"
         accessibilityState={{ checked: value }}
+        // react-native-web drops accessibilityState on switches; aria-checked reaches web screen readers
+        aria-checked={value}
         trackColor={{ false: c.borderStrong, true: c.selected }}
-        thumbColor={c.surface}
+        // White thumb in both modes, like iOS. A dark thumb on the gray track disappeared in dark mode
+        thumbColor={colors.light.surface}
         ios_backgroundColor={c.borderStrong}
       />
     </View>

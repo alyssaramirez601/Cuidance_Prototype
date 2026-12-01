@@ -13,7 +13,7 @@ const DOT = space[8];
 export function EvidenceDots({ evidence }: { evidence: Evidence }) {
   const styles = useStyles();
   return (
-    <View style={styles.row} accessible accessibilityLabel={`Evidence: ${evidenceKey[evidence].title}`}>
+    <View style={styles.row} accessible accessibilityRole="image" accessibilityLabel={`Evidence: ${evidenceKey[evidence].title}`}>
       {[0, 1, 2].map((index) => (
         <View key={index} style={[styles.dot, index < filled[evidence] ? styles.on : styles.off]} />
       ))}

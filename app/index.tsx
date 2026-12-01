@@ -48,7 +48,7 @@ export default function WelcomeScreen() {
   return (
     <Screen background={g.welcomePage}>
       <View style={styles.heroWrap}>
-        <Image source={hero} style={styles.hero} contentFit="cover" accessible={false} />
+        <Image source={hero} style={styles.hero} contentFit="cover" accessible={false} accessibilityLabel="" />
         <Image source={LOGO} style={styles.logo} contentFit="contain" accessibilityLabel="Cuidance" />
       </View>
 
@@ -60,7 +60,7 @@ export default function WelcomeScreen() {
             <View>
               <Text style={styles.title}>you.</Text>
               {/* The painted underline from the design, decoration only */}
-              <Image source={swoosh} style={styles.swoosh} contentFit="contain" accessible={false} />
+              <Image source={swoosh} style={styles.swoosh} contentFit="contain" accessible={false} accessibilityLabel="" />
             </View>
           </View>
         </View>
@@ -74,7 +74,7 @@ export default function WelcomeScreen() {
         <Text style={styles.eyebrow}>What Cuidance helps with</Text>
         {helps.map((item, index) => (
           <View key={item.title} style={[styles.helpRow, index > 0 && styles.helpRowDivider]}>
-            <Image source={tiles[index]} style={styles.tile} contentFit="cover" accessible={false} />
+            <Image source={tiles[index]} style={styles.tile} contentFit="cover" accessible={false} accessibilityLabel="" />
             <View style={styles.helpText}>
               <Text style={styles.helpTitle}>{item.title}</Text>
               <Text style={styles.helpBody}>{item.body}</Text>
@@ -86,7 +86,8 @@ export default function WelcomeScreen() {
       <View style={styles.actions}>
         <Button label="Create account" lightColors onPress={() => router.push('/create-account')} />
         {/* Keeps the "Try the quiz first" promise above: a guest preview of the four Getting started questions */}
-        <Button label={previewCopy.tryQuiz} style="secondary" lightColors onPress={() => router.push('/preview')} />
+        {/* Themed, not lightColors: in dark mode a white pill outshone Create account (Dec 1 audit) */}
+        <Button label={previewCopy.tryQuiz} style="secondary" onPress={() => router.push('/preview')} />
         <Pressable
           onPress={() => router.push('/sign-in')}
           accessibilityRole="link"

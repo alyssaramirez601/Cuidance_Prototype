@@ -39,7 +39,7 @@ export default function ArticleScreen() {
     <Screen>
       <PageHeader title={educationCopy.title} backTo="/explore/education" />
       {/* Dec 1 blend: an edge-to-edge hero with one curved corner, then an editorial title block */}
-      <Image source={articleArt(article.id)} style={styles.hero} contentFit="cover" accessible={false} />
+      <Image source={articleArt(article.id)} style={styles.hero} contentFit="cover" accessible={false} accessibilityLabel="" />
       <View style={styles.titleBlock}>
         <Text style={styles.eyebrow}>{article.kind}</Text>
         <Text style={styles.title} accessibilityRole="header">

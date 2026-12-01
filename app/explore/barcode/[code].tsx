@@ -63,7 +63,7 @@ export default function BarcodeScreen() {
     return (
       <Screen>
         <PageHeader title={scanCopy.notFoundTitle} backTo="/explore/scan" />
-        <Image source={scanCopy.notFoundArt} style={styles.art} contentFit="contain" accessible={false} />
+        <Image source={scanCopy.notFoundArt} style={styles.art} contentFit="contain" accessible={false} accessibilityLabel="" />
         <Text style={styles.body}>
           {scanCopy.notFoundBody} {scanCopy.notFoundAddBody}
         </Text>

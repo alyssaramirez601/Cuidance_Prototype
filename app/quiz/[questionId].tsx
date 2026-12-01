@@ -105,7 +105,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
         </View>
       </View>
       {showFooterArt ? (
-        <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} />
+        <Image source={footerArt} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
       ) : null}
     </>
   );

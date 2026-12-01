@@ -38,7 +38,7 @@ export function PartnerTile({ title, image, onPress, detail, eyebrow, layout = '
       accessibilityLabel={`Partner content: ${title}`}
       style={[styles.tile, layout === 'row' ? styles.narrow : null, layout === 'banner' ? styles.banner : null]}
     >
-      <Image source={image} style={layout === 'banner' ? styles.bannerArt : styles.art} contentFit="cover" accessible={false} />
+      <Image source={image} style={layout === 'banner' ? styles.bannerArt : styles.art} contentFit="cover" accessible={false} accessibilityLabel="" />
       {layout === 'banner' ? <View style={styles.bannerWords}>{words}</View> : words}
     </Pressable>
   );
