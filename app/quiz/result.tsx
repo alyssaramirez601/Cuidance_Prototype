@@ -45,14 +45,15 @@ type SheetContent = {
 
 // Non-figurative hero (no person, a team decision), made in the Welcome collage style from the
 // artwork kit prompt 07, and the collage strip from the chosen quiz hi-fi
-// Light art has its paper baked in; the dark copy drops the paper and lightens the dots (Dec 1)
+// Dec 1: Alyssa's new footer strips, one painted for each mode, cut with a clear background so they
+// sit on the page color. Each keeps its own proportions (width / height)
 const footerArtFor = {
-  light: require('@/assets/images/quiz-footer.png'),
-  dark: require('@/assets/images/quiz-footer-dark.png'),
+  light: require('@/assets/images/quiz-footer-v2-light.png'),
+  dark: require('@/assets/images/quiz-footer-v2-dark.png'),
 };
+const FOOTER_RATIO = { light: 1103 / 176, dark: 1199 / 243 };
 const HERO_RATIO = RESULT_ART_RATIO;
 
-const FOOTER_ART_HEIGHT = space[48];
 
 export default function ResultScreen() {
   const { session } = useAuth();
@@ -404,7 +405,7 @@ export function ResultView({ userId, result, answers, savedMode }: ResultViewPro
       </View>
       )}
 
-      <Image source={footerArtFor[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
+      <Image source={footerArtFor[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
 
       <Sheet visible={sheet !== null} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>
         {sheet ? <SheetBody content={sheet} /> : null}
@@ -654,7 +655,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     gap: space[8],
   },
   footerArt: {
-    height: FOOTER_ART_HEIGHT,
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[24],
   },

@@ -21,12 +21,13 @@ import { useQuizAnswer } from '@/hooks/useQuizAnswer';
 import { useQuizNext } from '@/hooks/useQuizNext';
 
 // Collage strip under the buttons, cut from the Week 8 chosen hi-fi quiz screen
-// Light art has its paper baked in; the dark copy drops the paper and lightens the dots (Dec 1)
+// Dec 1: Alyssa's new footer strips, one painted for each mode, cut with a clear background so they
+// sit on the page color. Each keeps its own proportions (width / height)
 const footerArtFor = {
-  light: require('@/assets/images/quiz-footer.png'),
-  dark: require('@/assets/images/quiz-footer-dark.png'),
+  light: require('@/assets/images/quiz-footer-v2-light.png'),
+  dark: require('@/assets/images/quiz-footer-v2-dark.png'),
 };
-const FOOTER_ART_HEIGHT = space[48];
+const FOOTER_RATIO = { light: 1103 / 176, dark: 1199 / 243 };
 // Below this window height (a phone browser with its toolbars), the strip is hidden so the
 // question, answers and buttons still fit in one view
 const FOOTER_ART_MIN_WINDOW = 700;
@@ -113,7 +114,7 @@ function QuestionContent({ userId, question }: QuestionContentProps) {
         </View>
       </View>
       {showFooterArt ? (
-        <Image source={footerArtFor[scheme]} style={styles.footerArt} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
+        <Image source={footerArtFor[scheme]} style={[styles.footerArt, { aspectRatio: FOOTER_RATIO[scheme] }]} contentFit="cover" contentPosition="top" accessible={false} accessibilityLabel="" />
       ) : null}
     </>
   );
@@ -186,7 +187,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
     color: c.ink,
   },
   footerArt: {
-    height: FOOTER_ART_HEIGHT,
     marginHorizontal: -layout.screenEdge,
     marginBottom: -space[8],
   },
